@@ -1,0 +1,41 @@
+{% load static %}
+<section class="technology section" id="tecnologia">
+  <div class="section-label">
+    <span>02</span>
+    <p>Tecnologia</p>
+  </div>
+
+  <div class="technology-content">
+    <div class="technology-copy">
+      <p class="eyebrow">Laboratório digital integrado</p>
+      <h2>Mais precisão. Mais controlo. Menos distância.</h2>
+      <p>
+        A produção interna aproxima técnico e médico dentista, acelera
+        ajustes e permite acompanhar todas as decisões do caso. Tecnologia
+        não substitui o olhar humano — amplifica-o.
+      </p>
+    </div>
+
+    <div class="technology-gallery">
+      <figure class="technology-image technology-image--wide">
+        <img src="{% static 'webpage/img/dental-digital-lab.jpg' %}"
+             alt="Análise de um scan dentário digital num tablet">
+        <figcaption>Planeamento digital / Foto: Quang Tri Nguyen</figcaption>
+      </figure>
+      <figure class="technology-image technology-image--detail">
+        <img src="{% static 'webpage/img/dental-craft.jpg' %}"
+             alt="Técnico a trabalhar manualmente numa prótese dentária">
+        <figcaption>Acabamento artesanal / Foto: Adrian Sulyok</figcaption>
+      </figure>
+    </div>
+
+    <div class="technology-list" aria-label="Tecnologias disponíveis">
+      {% for t in tecnologias %}
+      <div>
+        <span>{{ forloop.counter|stringformat:"02d" }}</span>
+        <p>{{ t }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>

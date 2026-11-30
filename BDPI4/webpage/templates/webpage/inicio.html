@@ -1,0 +1,75 @@
+{% extends "webpage/base_site.html" %}
+
+{% block conteudo %}
+<main>
+  {% include "webpage/secoes/navbar.html" %}
+  {% include "webpage/secoes/hero.html" %}
+  {% include "webpage/secoes/intro.html" %}
+  {% include "webpage/secoes/metricas.html" %}
+  {% include "webpage/secoes/tecnologia.html" %}
+  {% include "webpage/secoes/servicos.html" %}
+  {% include "webpage/secoes/footer.html" %}
+</main>
+
+{% include "webpage/_login_painel.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Menu em ecrãs pequenos (equivalente ao useState do Navbar.jsx)
+  (function () {
+    var botao = document.querySelector(".menu-button");
+    var nav = document.querySelector(".nav");
+    function fechar() {
+      nav.classList.remove("nav--open");
+      botao.setAttribute("aria-expanded", "false");
+      botao.setAttribute("aria-label", "Abrir menu");
+    }
+    botao.addEventListener("click", function () {
+      var aberto = nav.classList.toggle("nav--open");
+      botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+      botao.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+    });
+    nav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", fechar); });
+  })();
+
+  // Painel lateral de login
+  (function () {
+    var painel = document.getElementById("painel-login");
+    var fundo = document.querySelector(".acesso-fundo");
+    var ultimoFoco = null;
+
+    function abrir(e) {
+      if (e) e.preventDefault();            // sem JS, o link abre /area-reservada/ (painel já aberto)
+      ultimoFoco = document.activeElement;
+      fundo.hidden = false;
+      painel.removeAttribute("aria-hidden");
+      requestAnimationFrame(function () { painel.classList.add("acesso--aberto"); });
+      document.body.classList.add("sem-scroll");
+      setTimeout(function () { document.getElementById("email").focus(); }, 250);
+    }
+    function fechar() {
+      painel.classList.remove("acesso--aberto");
+      painel.setAttribute("aria-hidden", "true");
+      fundo.hidden = true;
+      document.body.classList.remove("sem-scroll");
+      if (location.pathname !== "{% url 'webpage:inicio' %}") history.replaceState(null, "", "{% url 'webpage:inicio' %}");
+      if (ultimoFoco) ultimoFoco.focus();
+    }
+
+    document.querySelectorAll("[data-abrir-login]").forEach(function (el) { el.addEventListener("click", abrir); });
+    document.querySelectorAll("[data-fechar-login]").forEach(function (el) { el.addEventListener("click", fechar); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && painel.classList.contains("acesso--aberto")) fechar();
+    });
+    painel.querySelector('a[href="#contactos"]').addEventListener("click", fechar);
+
+    // Aberto pelo servidor (/area-reservada/ ou login errado)
+    if (painel.classList.contains("acesso--aberto")) {
+      document.body.classList.add("sem-scroll");
+      var campo = document.getElementById("{% if email %}password{% else %}email{% endif %}");
+      campo.focus();
+    }
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{# Painel lateral de login. Abre com qualquer elemento com data-abrir-login. #}
+<div class="acesso-fundo" data-fechar-login {% if not login_aberto %}hidden{% endif %}></div>
+
+<aside class="acesso{% if login_aberto %} acesso--aberto{% endif %}" id="painel-login"
+       role="dialog" aria-modal="true" aria-labelledby="acesso-titulo"
+       {% if not login_aberto %}aria-hidden="true"{% endif %}>
+  <button class="acesso__fechar" type="button" data-fechar-login aria-label="Fechar">✕</button>
+
+  <div class="acesso__inner">
+    <p class="eyebrow">Todos os casos. Um só lugar.</p>
+    <h2 class="title" id="acesso-titulo">Área<br>Reservada</h2>
+
+    <form class="form" method="post" action="{% url 'webpage:area_reservada' %}">
+      {% csrf_token %}
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" placeholder="nome@clinica.pt"
+               autocomplete="email" value="{{ email }}" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Palavra-passe</label>
+        <input id="password" name="password" type="password" placeholder="••••••••"
+               autocomplete="current-password" required>
+      </div>
+
+      <div class="row">
+        <label class="check">
+          <input type="checkbox" name="lembrar" value="1">
+          <span>Lembrar-me</span>
+        </label>
+        <a class="link" href="#">Esqueceu a palavra-passe?</a>
+      </div>
+
+      {% if erro %}<p class="acesso__erro" role="alert">{{ erro }}</p>{% endif %}
+
+      <button class="btn" type="submit">
+        <span>Entrar</span>
+        <span class="btn__arrow">↗</span>
+      </button>
+    </form>
+
+    <p class="signup">
+      Ainda não tem acesso?
+      <a class="link link--light" href="#contactos">Pedir credenciais</a>
+    </p>
+  </div>
+</aside>
