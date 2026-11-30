@@ -1,0 +1,22 @@
+<header class="site-header">
+  {% include "webpage/_marca.html" %}
+
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="#laboratorio">Laboratório</a>
+    <a href="#tecnologia">Tecnologia</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#app">App</a>
+    <a href="#contactos">Contactos</a>
+    <a class="nav__reservada" href="{% url 'webpage:area_reservada' %}" data-abrir-login>Área reservada ↗</a>
+  </nav>
+
+  <a class="header-cta" href="{% url 'webpage:area_reservada' %}" data-abrir-login
+     aria-controls="painel-login">
+    Área reservada <span>↗</span>
+  </a>
+
+  <button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">
+    <span></span>
+    <span></span>
+  </button>
+</header>

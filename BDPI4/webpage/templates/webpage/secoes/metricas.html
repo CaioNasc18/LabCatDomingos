@@ -1,0 +1,9 @@
+<section class="metrics" aria-label="Indicadores do laboratório">
+  {% for m in metricas %}
+  <article>
+    <small>{{ m.label }}</small>
+    <strong>{{ m.valor }}</strong>
+    <span>{{ m.legenda }}</span>
+  </article>
+  {% endfor %}
+</section>

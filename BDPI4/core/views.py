@@ -2,33 +2,18 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from .auth import (autenticar, funcionalidades_do_perfil, hash_password, login_required,
-                   password_correta, tem)
+from .auth import hash_password, login_required, password_correta, tem
 from .db import como_utilizador, execute, query, query_one
 
 
 def login_view(request):
-    if "id_utilizador" in request.session:
-        return redirect("inicio")
-    if request.method == "POST":
-        u = autenticar(request.POST.get("email", ""), request.POST.get("password", ""))
-        if u:
-            request.session.cycle_key()
-            request.session["id_utilizador"] = u["id_utilizador"]
-            request.session["nome"] = u["nome_cliente"] or u["nome"]
-            request.session["perfil"] = u["perfil"]
-            request.session["id_colaborador"] = u["id_colaborador"]
-            request.session["id_cliente"] = u["id_cliente"]
-            request.session["e_administrador"] = u["e_administrador"]
-            request.session["funcionalidades"] = funcionalidades_do_perfil(u["perfil"])
-            return redirect("inicio")
-        messages.error(request, "Email ou palavra-passe incorretos.")
-    return render(request, "core/login.html")
+    """O formulário de login é agora a página /area-reservada/ (React, app webpage)."""
+    return redirect("webpage:area_reservada")
 
 
 def logout_view(request):
     request.session.flush()
-    return redirect("login")
+    return redirect("webpage:area_reservada")
 
 
 @login_required

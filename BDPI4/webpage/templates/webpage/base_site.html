@@ -1,0 +1,17 @@
+{% load static %}<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}LAB Catarina Domingos — Laboratório de prótese dentária{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'webpage/favicon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;1,500&family=DM+Sans:wght@300;400;500;700&display=swap">
+  <link rel="stylesheet" href="{% static 'webpage/site.css' %}">
+</head>
+<body>
+  {% block conteudo %}{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

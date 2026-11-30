@@ -33,6 +33,21 @@ def autenticar(email, password):
     return u
 
 
+def iniciar_sessao(request, u, lembrar=True):
+    """Guarda na sessão os dados do utilizador autenticado (usado pelo login da webpage)."""
+    s = request.session
+    s.cycle_key()
+    s["id_utilizador"] = u["id_utilizador"]
+    s["nome"] = u["nome_cliente"] or u["nome"]
+    s["perfil"] = u["perfil"]
+    s["id_colaborador"] = u["id_colaborador"]
+    s["id_cliente"] = u["id_cliente"]
+    s["e_administrador"] = u["e_administrador"]
+    s["funcionalidades"] = funcionalidades_do_perfil(u["perfil"])
+    # "Lembrar-me": sessão de 2 semanas; senão termina ao fechar o browser
+    s.set_expiry(None if lembrar else 0)
+
+
 def funcionalidades_do_perfil(perfil):
     """Nomes das funcionalidades do perfil, das duas plataformas."""
     linhas = query(

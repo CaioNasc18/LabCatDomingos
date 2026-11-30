@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "trabalhos",     # Trabalhos atribuídos e disponíveis, assumir e concluir etapas
     "gestao",        # Clientes, colaboradores, utilizadores, tipos de trabalho, etapas, permissões
     "logs",          # Logs (auditoria)
+    "webpage",       # Página pública (/) e login da área reservada
 ]
 
 MIDDLEWARE = [
@@ -71,7 +72,7 @@ WSGI_APPLICATION = "backoffice.wsgi.application"
 # Base de dados — Neon (PostgreSQL na cloud)
 # DATABASE_URL é a connection string copiada do painel do Neon:
 #   postgresql://utilizador:password@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require
-# ---------------------------------------------------------------------
+# ------------------------------------------------------------------    ---
 def _db_config(url):
     u = urlparse(url)
     opcoes = {k: v[0] for k, v in parse_qs(u.query).items()}
@@ -116,8 +117,10 @@ STATIC_ROOT = BASE_DIR / "staticfiles"   # python manage.py collectstatic (só e
 # em produção têm de ir para o armazenamento S3 previsto na arquitetura.
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
 TAMANHO_MAXIMO_FICHEIRO = 250 * 1024 * 1024        # 250 MB, como no protótipo
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
-# Render: o HTTPS termina no proxy do Render
+# Render: o HTTPS termina no proxy; o Django tem de confiar no cabeçalho
+# e aceitar POST (login, formulários) vindos dos domínios de ALLOWED_HOSTS.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_TRUSTED_ORIGINS = [
     f"https://*{h}" if h.startswith(".") else f"https://{h}"
@@ -126,5 +129,3 @@ CSRF_TRUSTED_ORIGINS = [
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-
-DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024

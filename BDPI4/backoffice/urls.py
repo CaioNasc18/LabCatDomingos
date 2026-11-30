@@ -1,6 +1,7 @@
 from django.urls import include, path
 
 urlpatterns = [
+    path("", include("webpage.urls")),      # /  e  /area-reservada/  (HTML)
     path("", include("core.urls")),
     path("dashboard/", include("dashboard.urls")),
     path("encomendas/", include("encomendas.urls")),
