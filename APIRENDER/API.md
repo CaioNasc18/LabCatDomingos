@@ -25,6 +25,8 @@ As permissões vêm da tabela `perfil_funcionalidade` (funcionalidades "Mobile")
 | POST | `/trabalhos/:id/estado` | colaborador, administrador | Alterar situação do trabalho |
 | POST | `/trabalhos/:id/notas` | colaborador (Notas) ou cliente (nos seus trabalhos) | Notas |
 | POST | `/notificacoes/lidas` | com sessão | — |
+| POST | `/ficheiros/` | cliente (nos seus trabalhos), colaborador, administrador | — |
+| GET | `/ficheiros/:id` | quem pode ver o ficheiro | — |
 
 `:id` de um trabalho = `id_encomenda_tipo` (tabela `encomenda_tipo_trabalho`).
 
@@ -54,7 +56,18 @@ Resposta 200 (mesmo formato da Aula 9):
 
 Resposta 204. A partir daí, o token deixa de ser aceite.
 
-## GET /sync/
+## GET /sync/ e GET /sync/?desde=…
+
+- **Sem `desde`** (primeira vez no telemóvel): todos os dados, com `"completo": true`.
+- **Com `desde`** (o `servidor_em` do /sync/ anterior): só o que mudou, com `"completo": false`:
+  - as encomendas com alguma alteração depois dessa data (criada, aceite, mudança de estado,
+    etapa iniciada ou concluída, nota ou ficheiro novo), com **todos** os seus trabalhos, dentes,
+    execuções, notas e ficheiros;
+  - as notificações novas;
+  - as secções em `seccoes_completas` (clientes, tipos de trabalho, etapas, colaboradores e as
+    duas listas de trabalhos) vêm sempre completas.
+- Limitação: o que for apagado no servidor não aparece num /sync/ incremental.
+- A app guarda `servidor_em` em `ultima_sincronizacao` e envia-o como `desde` no /sync/ seguinte.
 
 Devolve sempre todas as secções, mesmo vazias (`[]`).
 
@@ -62,7 +75,7 @@ Devolve sempre todas as secções, mesmo vazias (`[]`).
 |---|---|---|
 | `clientes` | só o seu | todos os ativos |
 | `encomendas` | só as suas; estado simplificado; sem `data_aceitacao` | todas, com o estado real |
-| `trabalhos` | só os seus; estado simplificado | todos |
+| `trabalhos` | só os seus; estado simplificado | todos (com `motivo_espera`) |
 | `pacientes` | os das suas encomendas (`idade`, não a data de nascimento) | todos |
 | `medicos` | os das suas encomendas | todos |
 | `trabalho_dentes` | dentes (FDI) dos seus trabalhos | todos |
@@ -75,7 +88,8 @@ Devolve sempre todas as secções, mesmo vazias (`[]`).
 | `notas` | as visíveis ao cliente e as que escreveu | todas |
 | `ficheiros` | os visíveis ao cliente e os que enviou | todos (ficheiros e fotografias) |
 | `notificacoes` | as suas | as suas |
-| `servidor_em` | hora do servidor (UTC) | |
+| `completo`, `seccoes_completas` | ver acima | |
+| `servidor_em` | hora do servidor (UTC), para o próximo `desde` | |
 | `eu` | dados do utilizador autenticado | |
 
 Estados que o cliente vê (`fn_estado_cliente`):
@@ -177,3 +191,33 @@ Chama `sp_alterar_estado_trabalho`. O histórico e a notificação ao cliente s�
 - `{ "ids": [4, 5] }` marca só essas.
 
 Resposta: `{ "marcadas": 2 }`
+
+## POST /ficheiros/ (Aula 11)
+
+Pedido `multipart/form-data` (não JSON), com estes campos:
+
+| Campo | Valor |
+|---|---|
+| `ficheiro` | o ficheiro (até 15 MB) |
+| `trabalho_id` | `id_encomenda_tipo` do trabalho |
+| `nome` | nome do ficheiro (ex.: `scan.stl`) |
+| `tipo` | `stl`, `imagem`, `pdf` ou `outro` |
+| `visibilidade` | `interna` ou `cliente` (o cliente envia sempre `cliente`) |
+
+Resposta 201:
+
+```json
+{ "id": 3, "trabalho_id": 1, "nome": "prova.png", "tipo": "imagem", "visibilidade": "interna",
+  "tamanho": 20431, "criado_em": "2026-11-30 09:42:05", "url": "https://<api>/ficheiros/3" }
+```
+
+Erros: 400 (campo em falta ou inválido), 404 (trabalho que não é do cliente), 413 (mais de 15 MB).
+
+## GET /ficheiros/:id
+
+Devolve o conteúdo do ficheiro (bytes), com `Content-Type` e `Content-Disposition`.
+Precisa do cabeçalho `Authorization`, como as outras rotas. O cliente só consegue
+descarregar os ficheiros visíveis para ele e os que ele próprio enviou.
+
+No `/sync/`, cada linha de `ficheiros` traz `nome` e `url` (o endereço desta rota),
+como pede a Aula 11.

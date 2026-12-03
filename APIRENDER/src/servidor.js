@@ -4,6 +4,8 @@ const express = require('express');
 const cors = require('cors');
 
 const app = express();
+// O Render está atrás de um proxy: assim req.protocol fica https
+app.set('trust proxy', true);
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 
@@ -22,6 +24,7 @@ app.use(require('./rotas/sessao'));
 app.use(require('./rotas/sync'));
 app.use(require('./rotas/encomendas'));
 app.use(require('./rotas/trabalhos'));
+app.use(require('./rotas/ficheiros'));
 
 app.use((req, res) => res.status(404).json({ erro: `Rota inexistente: ${req.method} ${req.path}` }));
 
@@ -41,5 +44,5 @@ app.use((erro, req, res, next) => {
   res.status(500).json({ erro: 'Erro interno do servidor.' });
 });
 
-const porta = process.env.PORT || 3001;
+const porta = process.env.PORT || 3000;
 app.listen(porta, () => console.log(`API a correr na porta ${porta}`));

@@ -19,9 +19,15 @@ src/
     sync.js         GET /sync/
     encomendas.js   POST /encomendas/
     trabalhos.js    assumir, concluir etapa, estado, notas, notificações
+    ficheiros.js    POST /ficheiros/ (multipart) e GET /ficheiros/:id (Aula 11)
 scripts/
   dados_teste.js    utilizadores de teste + 1 encomenda aceite
 ```
+
+## Ficheiros (Aula 11): antes do primeiro deploy
+
+Corram uma vez no Neon (SQL Editor) o script `sql/06_ficheiros_conteudo.sql`, depois do `05`.
+Cria a tabela onde fica o conteúdo dos ficheiros enviados pela app. Sem ela, o envio de ficheiros dá erro.
 
 ## 1. Correr no computador
 
@@ -78,8 +84,7 @@ O `npm run dados-teste` cria estes utilizadores, todos com a password `password1
 
 ## O que fica para depois
 
-- **Fotografias e STL (upload e download):** é preciso o bucket S3 (Cloudflare R2). Por agora, o `/sync/` só devolve os registos que já existem nas tabelas `ficheiro` e `fotografia`.
+- **Armazenamento S3 (Cloudflare R2):** por agora, o conteúdo dos ficheiros fica no Neon, na tabela `ficheiro_conteudo` (script `sql/06_ficheiros_conteudo.sql`), com um limite de 15 MB por ficheiro. Com o S3 só muda o sítio onde os bytes ficam; as rotas mantêm-se.
 - **Notificações push (Firebase):** as notificações já são criadas pelos triggers e vão no `/sync/`. Falta o envio push.
 - **Logout:** os tokens terminados ficam guardados na memória do servidor. Quando o Render reinicia, um token antigo volta a valer até expirar (7 dias). Para ser permanente, é preciso uma tabela na BD.
-- **`/sync/` incremental (`desde`):** cada pedido devolve tudo, o que chega para o tamanho do laboratório.
 - **Swagger/OpenAPI:** o contrato está em API.md e pode passar para `openapi.yaml`.

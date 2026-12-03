@@ -6,7 +6,7 @@
  "variable": [
   {
    "key": "base",
-   "value": "http://localhost:3001"
+   "value": "http://localhost:3000"
   },
   {
    "key": "token",
@@ -544,6 +544,90 @@
        "value": "{{token}}",
        "type": "string"
       }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Enviar ficheiro (multipart)",
+   "request": {
+    "method": "POST",
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{token}}",
+       "type": "string"
+      }
+     ]
+    },
+    "header": [],
+    "body": {
+     "mode": "formdata",
+     "formdata": [
+      {
+       "key": "ficheiro",
+       "type": "file",
+       "src": ""
+      },
+      {
+       "key": "trabalho_id",
+       "value": "1",
+       "type": "text"
+      },
+      {
+       "key": "nome",
+       "value": "scan.stl",
+       "type": "text"
+      },
+      {
+       "key": "tipo",
+       "value": "stl",
+       "type": "text"
+      },
+      {
+       "key": "visibilidade",
+       "value": "interna",
+       "type": "text"
+      }
+     ]
+    },
+    "url": {
+     "raw": "{{base}}/ficheiros/",
+     "host": [
+      "{{base}}"
+     ],
+     "path": [
+      "ficheiros",
+      ""
+     ]
+    }
+   }
+  },
+  {
+   "name": "Descarregar ficheiro",
+   "request": {
+    "method": "GET",
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{token}}",
+       "type": "string"
+      }
+     ]
+    },
+    "header": [],
+    "url": {
+     "raw": "{{base}}/ficheiros/1",
+     "host": [
+      "{{base}}"
+     ],
+     "path": [
+      "ficheiros",
+      "1"
      ]
     }
    }
