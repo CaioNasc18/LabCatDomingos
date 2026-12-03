@@ -42,8 +42,6 @@
       <div class="grelha-2">
         <dl class="campos">
           <dt>Natureza</dt><dd>{{ t.natureza|default:"—" }}</dd>
-          <dt>Cor</dt><dd class="mono">{{ t.cor|default:"—" }}</dd>
-          <dt>Dentes</dt><dd class="mono">{{ t.dentes|default:"—" }}</dd>
           <dt>Material a enviar</dt><dd>{{ t.material_a_enviar|default:"—" }}</dd>
           <dt>Próxima consulta</dt><dd class="mono">{{ t.data_prevista_consulta|date:"d/m/Y"|default:"—" }}</dd>
         </dl>
@@ -76,7 +74,8 @@
     <dl class="campos">
       <dt>Cliente</dt><dd>{{ e.cliente }}<br><span class="soft small mono">NIF {{ e.nif }}</span></dd>
       <dt>Médico</dt><dd>{% if e.cedula_profissional %}<span class="mono">Cédula {{ e.cedula_profissional }}</span>{% else %}—{% endif %}</dd>
-      <dt>Paciente</dt><dd>{{ e.paciente|default:"—" }}{% if e.idade_paciente is not None %}<br><span class="soft small">{{ e.idade_paciente }} anos{% if e.sexo %} · {{ e.sexo }}{% endif %}</span>{% endif %}</dd>
+      <dt>Paciente</dt><dd>{{ e.paciente|default:"—" }}{% if e.idade_paciente is not None or e.sexo %}<br><span class="soft small">{% if e.idade_paciente is not None %}{{ e.idade_paciente }} anos{% endif %}{% if e.idade_paciente is not None and e.sexo %} · {% endif %}{{ e.sexo|default:"" }}</span>{% endif %}</dd>
+      <dt>Cor</dt><dd class="mono">{{ e.cor_paciente|default:"—" }}</dd>
       <dt>Criada</dt><dd class="mono">{{ e.data_criacao|date:"d/m/Y H:i" }}</dd>
       <dt>Por</dt><dd>{{ e.criado_por }}</dd>
       <dt>Aceite</dt><dd class="mono">{{ e.data_aceitacao|date:"d/m/Y H:i"|default:"—" }}</dd>

@@ -17,7 +17,7 @@
 <div class="cartao">
   <div class="cartao-titulo"><h2>Encomendas recentes</h2><a class="small" href="{% url 'encomendas:minhas' %}">Ver todas</a></div>
   <table>
-    <thead><tr><th>Encomenda</th><th>Trabalhos</th><th>Estado</th><th>Criada</th><th>Prazo</th></tr></thead>
+    <thead><tr><th>Encomenda</th><th>Trabalhos</th><th>Estado</th><th>Criada</th><th>Prazo</th><th><span class="sr">Ações</span></th></tr></thead>
     <tbody>
     {% for e in recentes %}
     <tr>
@@ -26,9 +26,10 @@
       <td><span class="estado {{ e.estado|estado_css }}">{{ e.estado }}</span></td>
       <td class="mono soft">{{ e.data_criacao|date:"d/m/Y" }}</td>
       <td class="mono">{{ e.data_limite|date:"d/m/Y"|default:"A definir" }}</td>
+      <td class="acoes"><a class="btn secundario pequeno" href="{% url 'encomendas:detalhe_cliente' e.id_encomenda %}">Ver detalhes <span aria-hidden="true">→</span></a></td>
     </tr>
     {% empty %}
-    <tr><td colspan="5" class="vazio">Ainda não fez encomendas. <a href="{% url 'encomendas:nova' %}">Criar a primeira</a>.</td></tr>
+    <tr><td colspan="6" class="vazio">Ainda não fez encomendas. <a href="{% url 'encomendas:nova' %}">Criar a primeira</a>.</td></tr>
     {% endfor %}
     </tbody>
   </table>

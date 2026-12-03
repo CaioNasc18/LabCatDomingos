@@ -1,18 +1,35 @@
 """Consultas usadas em mais do que uma app (encomendas e execução)."""
 from .db import query, query_one
-from .ficheiros import nome_original
+
+# Nome que o cliente vê para cada estado devolvido por fn_estado_cliente().
+# Na BD o pedido ainda não aceite chama-se "Por iniciar"; para o cliente lê-se "Por aprovar".
+ROTULOS_CLIENTE = {"Por iniciar": "Por aprovar"}
+ESTADOS_CLIENTE = ["Por aprovar", "Em processamento", "Em espera", "Concluído"]
+
+
+def rotulo_cliente(estado):
+    return ROTULOS_CLIENTE.get(estado, estado)
+
+
+def rotular_cliente(linhas, chave="estado"):
+    """Aplica rotulo_cliente a uma lista de linhas (dicionários) e devolve-a."""
+    for linha in linhas:
+        linha[chave] = rotulo_cliente(linha[chave])
+    return linhas
+from .ficheiros import EXTENSOES_VISUALIZAVEIS, extensao, nome_original
 
 
 def encomenda(id_encomenda):
-    return query_one(
+    e = query_one(
         """SELECT e.id_encomenda, e.codigo, e.id_cliente, e.observacoes,
                   e.data_criacao, e.data_aceitacao, e.data_limite,
                   (e.data_limite::DATE - CURRENT_DATE) AS dias,
                   est.nome AS estado, fn_estado_cliente(est.nome) AS estado_cliente,
                   c.nome AS cliente, c.nif,
                   m.cedula_profissional,
-                  pa.nome AS paciente, pa.sexo, fn_idade(pa.data_nascimento) AS idade_paciente,
-                  u.nome AS criado_por
+                  pa.nome AS paciente, pa.sexo, pa.cor AS cor_paciente,
+                  fn_idade(pa.data_nascimento) AS idade_paciente,
+                  c.generico AS cliente_generico, u.nome AS criado_por
            FROM encomenda e
            JOIN cliente c            ON c.id_cliente = e.id_cliente
            JOIN estado_encomenda est ON est.id_estado = e.id_estado
@@ -22,29 +39,36 @@ def encomenda(id_encomenda):
            WHERE e.id_encomenda = %s""",
         [id_encomenda],
     )
+    if e:
+        e["estado_cliente"] = rotulo_cliente(e["estado_cliente"])
+    return e
 
 
 def trabalhos(id_encomenda):
-    return query(
+    linhas = query(
         """SELECT ett.id_encomenda_tipo, tt.nome AS tipo_trabalho, est.nome AS estado,
                   fn_estado_cliente(est.nome) AS estado_cliente,
-                  ett.natureza, ett.cor, ett.material_a_enviar, ett.data_prevista_consulta, ett.notas,
+                  ett.natureza, COALESCE(pa.cor, ett.cor) AS cor, ett.material_a_enviar,
+                  ett.data_prevista_consulta, ett.notas,
                   (SELECT string_agg(o.numero_dente::TEXT, ', ' ORDER BY o.numero_dente)
                    FROM odontograma o WHERE o.id_encomenda_tipo = ett.id_encomenda_tipo) AS dentes
            FROM encomenda_tipo_trabalho ett
+           JOIN encomenda e               ON e.id_encomenda = ett.id_encomenda
            JOIN tipo_trabalho tt          ON tt.id_tipo_trabalho = ett.id_tipo_trabalho
            JOIN estado_encomenda_tipo est ON est.id_estado = ett.id_estado
+           LEFT JOIN paciente pa          ON pa.id_paciente = e.id_paciente
            WHERE ett.id_encomenda = %s
            ORDER BY ett.id_encomenda_tipo""",
         [id_encomenda],
     )
+    return rotular_cliente(linhas, "estado_cliente")
 
 
 def trabalho(id_encomenda_tipo):
     return query_one(
         """SELECT ett.id_encomenda_tipo, ett.id_encomenda, e.codigo, c.nome AS cliente,
                   tt.nome AS tipo_trabalho, est.nome AS estado,
-                  ett.natureza, ett.cor, ett.material_a_enviar, ett.data_prevista_consulta,
+                  ett.natureza, COALESCE(pa.cor, ett.cor) AS cor, ett.material_a_enviar, ett.data_prevista_consulta,
                   e.data_limite, (e.data_limite::DATE - CURRENT_DATE) AS dias, e.observacoes,
                   pa.nome AS paciente, pa.sexo, fn_idade(pa.data_nascimento) AS idade_paciente,
                   m.cedula_profissional,
@@ -106,7 +130,8 @@ def execucoes(id_encomenda_tipo):
 
 
 def notas(id_encomenda=None, id_encomenda_tipo=None, so_cliente=False, id_utilizador_cliente=None):
-    """Notas de uma encomenda ou de um trabalho. O cliente vê as visíveis e as suas."""
+    """Notas de uma encomenda ou de um trabalho, por ordem de criação (as novas ficam no fim).
+    O cliente vê as visíveis e as suas."""
     return query(
         """SELECT n.id_nota, n.conteudo, n.visibilidade, n.data_criacao,
                   u.nome AS autor, p.nome AS perfil_autor, tt.nome AS tipo_trabalho
@@ -118,16 +143,16 @@ def notas(id_encomenda=None, id_encomenda_tipo=None, so_cliente=False, id_utiliz
            WHERE (%s::INT IS NULL OR ett.id_encomenda = %s)
              AND (%s::INT IS NULL OR ett.id_encomenda_tipo = %s)
              AND (NOT %s OR n.visibilidade = 'cliente' OR n.id_utilizador = %s)
-           ORDER BY n.data_criacao DESC, n.id_nota DESC""",
+           ORDER BY n.data_criacao, n.id_nota""",
         [id_encomenda, id_encomenda, id_encomenda_tipo, id_encomenda_tipo, so_cliente, id_utilizador_cliente],
     )
 
 
 def anexos(id_encomenda=None, id_encomenda_tipo=None, so_cliente=False, id_utilizador_cliente=None):
-    """Fotografias e ficheiros juntos, mais recentes primeiro."""
+    """Fotografias e ficheiros juntos, por ordem de envio (os novos ficam no fim)."""
     linhas = query(
         """SELECT 'fotografia' AS tipo, f.id_fotografia AS id, 'Fotografia' AS formato,
-                  f.ficheiro_path, f.visibilidade, f.data_upload, f.tamanho_ficheiro,
+                  f.ficheiro_path, f.nome_original, f.visibilidade, f.data_upload, f.tamanho_ficheiro,
                   u.nome AS autor, tt.nome AS tipo_trabalho
            FROM fotografia f
            JOIN utilizador u                ON u.id_utilizador = f.id_utilizador
@@ -138,7 +163,7 @@ def anexos(id_encomenda=None, id_encomenda_tipo=None, so_cliente=False, id_utili
              AND (NOT %s OR f.visibilidade = 'cliente' OR f.id_utilizador = %s)
            UNION ALL
            SELECT 'ficheiro', fi.id_ficheiro, fi.tipo_ficheiro,
-                  fi.ficheiro_path, fi.visibilidade, fi.data_upload, fi.tamanho_ficheiro,
+                  fi.ficheiro_path, fi.nome_original, fi.visibilidade, fi.data_upload, fi.tamanho_ficheiro,
                   u.nome, tt.nome
            FROM ficheiro fi
            JOIN utilizador u                ON u.id_utilizador = fi.id_utilizador
@@ -147,11 +172,12 @@ def anexos(id_encomenda=None, id_encomenda_tipo=None, so_cliente=False, id_utili
            WHERE (%s::INT IS NULL OR ett.id_encomenda = %s)
              AND (%s::INT IS NULL OR ett.id_encomenda_tipo = %s)
              AND (NOT %s OR fi.visibilidade = 'cliente' OR fi.id_utilizador = %s)
-           ORDER BY data_upload DESC""",
+           ORDER BY data_upload, id""",
         [id_encomenda, id_encomenda, id_encomenda_tipo, id_encomenda_tipo, so_cliente, id_utilizador_cliente] * 2,
     )
     for a in linhas:
-        a["nome"] = nome_original(a["ficheiro_path"])
+        a["nome"] = nome_original(a["ficheiro_path"], a["nome_original"])
+        a["visualizavel"] = extensao(a["nome"]) in EXTENSOES_VISUALIZAVEIS
     return linhas
 
 

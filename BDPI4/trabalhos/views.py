@@ -4,7 +4,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from core import consultas
-from core.auth import requer_colaborador
+from core.auth import requer_colaborador, tem
 from core.db import DatabaseError, chamar, mensagem_erro, query, query_one
 from core.ficheiros import EXTENSOES
 from core.templatetags.core_extras import lista_dentes
@@ -84,6 +84,7 @@ def detalhe(request, id_encomenda_tipo):
         "trabalhos": [{"id_encomenda_tipo": t["id_encomenda_tipo"], "tipo_trabalho": t["tipo_trabalho"]}],
         "feitas": sum(1 for e in etapas if e["situacao"] == "feita"),
         "extensoes": ", ".join(sorted(EXTENSOES)),
+        "ver_encomenda": tem(request, "Todas as Encomendas"),
         "finais_bloqueadas": t["estado"] != "Concluído",
     })
 

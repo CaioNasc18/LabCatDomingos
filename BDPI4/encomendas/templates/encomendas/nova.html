@@ -13,30 +13,42 @@
     <div>
       <section class="cartao">
         <h2>Entidade principal</h2>
-        {% if e_admin %}
-        <div class="campo"><label for="cliente" class="obrigatorio">Cliente</label>
-          <select id="cliente" name="cliente" required>
-            <option value="">Selecionar cliente…</option>
-            {% for c in clientes %}<option value="{{ c.id_cliente }}"{% if c.id_cliente|stringformat:"s" == dados.cliente %} selected{% endif %}>{{ c.nome }} · NIF {{ c.nif }}</option>{% endfor %}
-          </select></div>
-        {% endif %}
         <div class="grelha-2">
-          <div class="campo"><label for="paciente">Paciente</label>
-            <input id="paciente" type="text" name="paciente" value="{{ dados.paciente }}" placeholder="Nome do paciente"></div>
+          {% if e_admin %}
+          <div class="campo"><label for="cliente" class="obrigatorio">Cliente</label>
+            <select id="cliente" name="cliente" required>
+              <option value="">Selecionar cliente…</option>
+              {% for c in clientes %}<option value="{{ c.id_cliente }}"{% if c.id_cliente|stringformat:"s" == dados.cliente %} selected{% endif %}>{{ c.nome }}{% if not c.generico %} · NIF {{ c.nif }}{% endif %}</option>{% endfor %}
+            </select>
+            <div class="ajuda">Sem conta no sistema? Use o “Cliente genérico (sem conta)”.</div></div>
+          {% endif %}
           <div class="campo"><label for="cedula">Médico responsável · cédula profissional</label>
             <input id="cedula" type="text" name="cedula" value="{{ dados.cedula }}" class="mono"></div>
+          <div class="campo"><label for="data_consulta">Data da próxima consulta</label>
+            <input id="data_consulta" type="date" name="data_consulta" value="{{ dados.data_consulta }}" min="{{ hoje }}"
+                   data-msg-min="A data da próxima consulta não pode ser anterior a hoje.">
+            <div class="ajuda">Não pode ser anterior a hoje.</div></div>
+        </div>
+      </section>
+
+      <section class="cartao">
+        <h2>Paciente</h2>
+        <div class="grelha-2">
+          <div class="campo"><label for="paciente">Nome</label>
+            <input id="paciente" type="text" name="paciente" value="{{ dados.paciente }}" placeholder="Nome do paciente"></div>
           <div class="campo"><label for="data_nascimento">Data de nascimento</label>
-            <input id="data_nascimento" type="date" name="data_nascimento" value="{{ dados.data_nascimento }}">
+            <input id="data_nascimento" type="date" name="data_nascimento" value="{{ dados.data_nascimento }}" max="{{ hoje }}">
             <div class="ajuda">A aplicação mostra a idade calculada.</div></div>
           <div class="campo"><label for="sexo">Sexo</label>
             <select id="sexo" name="sexo">
               <option value="">—</option>
-              <option{% if dados.sexo == "Feminino" %} selected{% endif %}>Feminino</option>
-              <option{% if dados.sexo == "Masculino" %} selected{% endif %}>Masculino</option>
-              <option{% if dados.sexo == "Outro" %} selected{% endif %}>Outro</option>
+              {% for sx in sexos %}<option{% if dados.sexo == sx %} selected{% endif %}>{{ sx }}</option>{% endfor %}
             </select></div>
-          <div class="campo"><label for="data_consulta">Data da próxima consulta</label>
-            <input id="data_consulta" type="date" name="data_consulta" value="{{ dados.data_consulta }}"></div>
+          <div class="campo"><label for="cor">Cor (escala VITA)</label>
+            <select id="cor" name="cor">
+              <option value="">—</option>
+              {% for c in cores %}<option{% if c == dados.cor %} selected{% endif %}>{{ c }}</option>{% endfor %}
+            </select></div>
         </div>
       </section>
 

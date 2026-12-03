@@ -29,19 +29,26 @@
 
   <div class="principal">
     <header class="topo">
-      <div class="soft small">{% block migalhas %}{% endblock %}</div>
+      <div class="topo-local">
+        <span class="topo-marca" aria-hidden="true"></span>
+        <span class="topo-migalhas">{% block migalhas %}{% endblock %}</span>
+      </div>
       <div class="topo-acoes">
-        <button type="button" class="icone-btn" id="alternar-tema" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
-        </button>
-        <a class="icone-btn" href="{% url 'notificacoes' %}" title="Notificações" aria-label="Notificações{% if notificacoes_por_ler %} ({{ notificacoes_por_ler }} por ler){% endif %}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>
-          {% if notificacoes_por_ler %}<span class="contador">{{ notificacoes_por_ler }}</span>{% endif %}
+        <div class="topo-grupo">
+          <button type="button" class="icone-btn" id="alternar-tema" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+          </button>
+          <a class="icone-btn" href="{% url 'notificacoes' %}" title="Notificações" aria-label="Notificações{% if notificacoes_por_ler %} ({{ notificacoes_por_ler }} por ler){% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>
+            {% if notificacoes_por_ler %}<span class="contador">{{ notificacoes_por_ler }}</span>{% endif %}
+          </a>
+        </div>
+        <span class="topo-divisor" aria-hidden="true"></span>
+        <a class="utilizador" href="{% url 'conta' %}" title="A minha conta">
+          <span class="avatar" aria-hidden="true">{{ iniciais }}</span>
+          <span class="utilizador-texto">{{ request.session.nome }}<small>{{ request.session.perfil }}</small></span>
         </a>
-        <a class="utilizador" href="{% url 'conta' %}" style="color: inherit">
-          {{ request.session.nome }}<small>{{ request.session.perfil }}</small>
-        </a>
-        <a class="icone-btn" href="{% url 'logout' %}" title="Terminar sessão" aria-label="Terminar sessão">
+        <a class="icone-btn sair" href="{% url 'logout' %}" title="Terminar sessão" aria-label="Terminar sessão">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4M5 12h11"/></svg>
         </a>
       </div>
@@ -54,6 +61,7 @@
   </div>
 </div>
 {% endblock %}
+{% include "core/_dentes_svg.html" %}
 <script src="{% static 'core/backoffice.js' %}"></script>
 </body>
 </html>

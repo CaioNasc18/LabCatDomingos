@@ -8,10 +8,11 @@ from django.views.decorators.http import require_POST
 from core import consultas
 from core.auth import login_required, requer_cliente, requer_funcionalidade, tem
 from core.db import DatabaseError, chamar, como_utilizador, execute, mensagem_erro, query, query_one
-from core.ficheiros import EXTENSOES, FicheiroInvalido, enviar, guardar
+from core.ficheiros import EXTENSOES, FicheiroIndisponivel, FicheiroInvalido, enviar, guardar, nome_original
 from core.templatetags.core_extras import lista_dentes
 
 ESTADOS = ["Em avaliação", "Por iniciar", "Em processamento", "Em espera", "Em prova", "Concluído", "Entregue"]
+SEXOS = ["Feminino", "Masculino"]
 CORES_VITA = ["A1", "A2", "A3", "A3.5", "A4", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "D2", "D3", "D4"]
 
 
@@ -189,7 +190,7 @@ def descarregar(request, tipo, id_anexo):
     if not tabela:
         raise Http404
     a = query_one(
-        f"""SELECT a.ficheiro_path, a.visibilidade, a.id_utilizador, ett.id_encomenda
+        f"""SELECT a.ficheiro_path, a.nome_original, a.visibilidade, a.id_utilizador, ett.id_encomenda
             FROM {tabela} a JOIN encomenda_tipo_trabalho ett ON ett.id_encomenda_tipo = a.id_encomenda_tipo
             WHERE a.{chave} = %s""",
         [id_anexo],
@@ -200,7 +201,13 @@ def descarregar(request, tipo, id_anexo):
         _encomenda_ou_404(request, a["id_encomenda"])          # o cliente só acede às suas encomendas
         if a["visibilidade"] != "cliente" and a["id_utilizador"] != request.session["id_utilizador"]:
             raise Http404
-    return enviar(a["ficheiro_path"], descarregar=request.GET.get("ver") != "1")
+    nome = nome_original(a["ficheiro_path"], a["nome_original"])
+    try:
+        return enviar(a["ficheiro_path"], nome, descarregar=request.GET.get("ver") != "1")
+    except FicheiroIndisponivel:
+        messages.error(request, f"O ficheiro {nome} já não está guardado no servidor. Peça para o enviarem de novo.")
+        destino = request.META.get("HTTP_REFERER") or ""
+        return redirect(destino if destino.startswith(request.build_absolute_uri("/")) else "inicio")
 
 
 # ---------------------------------------------------------------------
@@ -215,7 +222,6 @@ def _trabalhos_do_post(request):
             "i": str(i),
             "tipo": request.POST.get(f"tipo-{i}") or "",
             "natureza": request.POST.get(f"natureza-{i}") or "",
-            "cor": request.POST.get(f"cor-{i}") or "",
             "material": (request.POST.get(f"material-{i}") or "").strip(),
             "sel": {int(d) for d in request.POST.getlist(f"dentes-{i}") if d.isdigit()},
             "ficheiros": request.FILES.getlist(f"ficheiros-{i}"),
@@ -240,6 +246,18 @@ def _validar(dados, trabalhos, e_admin):
             ext = f.name.rsplit(".", 1)[-1].lower() if "." in f.name else ""
             if ext not in EXTENSOES:
                 erros.append(f"Trabalho {n:02d}: o formato de {f.name} não é aceite.")
+    if (dados["sexo"] or dados["cor"] or dados["data_nascimento"]) and not dados["paciente"]:
+        erros.append("Indique o nome do paciente para registar o sexo, a cor e a data de nascimento.")
+    if dados["sexo"] and dados["sexo"] not in SEXOS:
+        erros.append("Sexo inválido.")
+    if dados["cor"] and dados["cor"] not in CORES_VITA:
+        erros.append("Cor inválida (use a escala VITA).")
+    if dados["data_consulta"]:
+        try:
+            if date.fromisoformat(dados["data_consulta"]) < date.today():
+                erros.append("A data da próxima consulta não pode ser anterior a hoje.")
+        except ValueError:
+            erros.append("Data da próxima consulta inválida.")
     if dados["data_nascimento"]:
         try:
             if date.fromisoformat(dados["data_nascimento"]) > date.today():
@@ -258,10 +276,13 @@ def nova(request):
         return redirect("inicio")
 
     tipos = query("SELECT id_tipo_trabalho, nome FROM tipo_trabalho WHERE ativo ORDER BY nome")
-    clientes = query("SELECT id_cliente, nome, nif FROM cliente WHERE ativo ORDER BY nome") if e_admin else []
-    campos = ["cliente", "cedula", "paciente", "sexo", "data_nascimento", "data_consulta", "observacoes", "visibilidade"]
+    # O cliente genérico (pedidos de quem não tem conta) aparece primeiro
+    clientes = query("SELECT id_cliente, nome, nif, generico FROM cliente WHERE ativo ORDER BY generico DESC, nome") \
+        if e_admin else []
+    campos = ["cliente", "cedula", "paciente", "sexo", "cor", "data_nascimento", "data_consulta", "observacoes",
+              "visibilidade"]
     dados = {k: (request.POST.get(k) or "").strip() for k in campos}
-    trabalhos = [{"i": "0", "tipo": "", "natureza": "Digital", "cor": "", "material": "", "sel": set(), "ficheiros": []}]
+    trabalhos = [{"i": "0", "tipo": "", "natureza": "Digital", "material": "", "sel": set(), "ficheiros": []}]
 
     if request.method == "POST":
         trabalhos = _trabalhos_do_post(request)
@@ -278,8 +299,10 @@ def nova(request):
                     id_paciente = None
                     if dados["paciente"]:
                         id_paciente = execute(
-                            "INSERT INTO paciente (nome, data_nascimento, sexo) VALUES (%s, %s, %s) RETURNING id_paciente",
-                            [dados["paciente"], dados["data_nascimento"] or None, dados["sexo"] or None])
+                            """INSERT INTO paciente (nome, data_nascimento, sexo, cor)
+                               VALUES (%s, %s, %s, %s) RETURNING id_paciente""",
+                            [dados["paciente"], dados["data_nascimento"] or None, dados["sexo"] or None,
+                             dados["cor"] or None])
                     id_medico = None
                     if dados["cedula"]:
                         m = query_one("SELECT id_medico FROM medico WHERE cedula_profissional = %s", [dados["cedula"]])
@@ -294,9 +317,9 @@ def nova(request):
                     for id_ett, t in zip(ids, trabalhos):
                         execute(
                             """UPDATE encomenda_tipo_trabalho
-                               SET natureza = %s, cor = %s, material_a_enviar = %s, data_prevista_consulta = %s
+                               SET natureza = %s, material_a_enviar = %s, data_prevista_consulta = %s
                                WHERE id_encomenda_tipo = %s""",
-                            [t["natureza"], t["cor"] or None, t["material"] or None,
+                            [t["natureza"], t["material"] or None,
                              dados["data_consulta"] or None, id_ett])
                         for dente in sorted(t["sel"]):
                             execute("INSERT INTO odontograma (id_encomenda_tipo, numero_dente) VALUES (%s, %s)",
@@ -311,7 +334,8 @@ def nova(request):
 
     return render(request, "encomendas/nova.html", {
         "tipos": tipos, "clientes": clientes, "e_admin": e_admin, "dados": dados,
-        "trabalhos": trabalhos, "cores": CORES_VITA, "modelo": {"i": "__i__", "natureza": "Digital", "sel": set()},
+        "trabalhos": trabalhos, "cores": CORES_VITA, "sexos": SEXOS, "hoje": date.today().isoformat(),
+        "modelo": {"i": "__i__", "natureza": "Digital", "sel": set()},
     })
 
 
@@ -321,7 +345,7 @@ def nova(request):
 @requer_cliente
 def inicio_cliente(request):
     id_cliente = request.session["id_cliente"]
-    contagens = {l["estado"]: l["n"] for l in query(
+    contagens = {consultas.rotulo_cliente(l["estado"]): l["n"] for l in query(
         """SELECT fn_estado_cliente(est.nome) AS estado, COUNT(*) AS n
            FROM encomenda_tipo_trabalho ett
            JOIN encomenda e               ON e.id_encomenda = ett.id_encomenda
@@ -335,8 +359,8 @@ def inicio_cliente(request):
            FROM vw_encomendas_cliente v WHERE v.id_cliente = %s
            ORDER BY v.data_criacao DESC LIMIT 6""", [id_cliente])
     return render(request, "encomendas/inicio_cliente.html", {
-        "contagens": [(nome, contagens.get(nome, 0)) for nome in ("Por iniciar", "Em processamento", "Em espera", "Concluído")],
-        "recentes": recentes,
+        "contagens": [(nome, contagens.get(nome, 0)) for nome in consultas.ESTADOS_CLIENTE],
+        "recentes": consultas.rotular_cliente(recentes),
     })
 
 
@@ -360,7 +384,7 @@ def minhas(request):
         "titulo": "As minhas encomendas",
         "colunas": [("codigo", "Encomenda"), ("paciente", "Paciente"), ("estado", "Estado"),
                     ("n_trabalhos", "Trabalhos"), ("criada", "Criada"), ("data_limite", "Data limite")],
-        "linhas": linhas, "mono": ["codigo", "criada", "data_limite"], "estado": ["estado"],
+        "linhas": consultas.rotular_cliente(linhas), "mono": ["codigo", "criada", "data_limite"], "estado": ["estado"],
         "link": {"url": "encomendas:detalhe_cliente", "chave": "id_encomenda"},
         "pesquisa": "Pesquisar por código de encomenda ou paciente",
         "vazio": "Ainda não fez encomendas.",
@@ -374,8 +398,11 @@ def detalhe_cliente(request, id_encomenda):
     trabalhos = consultas.trabalhos(id_encomenda)
     for t in trabalhos:
         t["sel"] = lista_dentes(t["dentes"])
+    separador = request.GET.get("tab", "resumo")
+    if separador not in ("resumo", "notas", "ficheiros"):
+        separador = "resumo"
     return render(request, "encomendas/detalhe_cliente.html", {
-        "e": e, "trabalhos": trabalhos,
+        "e": e, "trabalhos": trabalhos, "separador": separador,
         "notas": consultas.notas(id_encomenda=id_encomenda, so_cliente=True, id_utilizador_cliente=uid),
         "anexos": consultas.anexos(id_encomenda=id_encomenda, so_cliente=True, id_utilizador_cliente=uid),
         "extensoes": ", ".join(sorted(EXTENSOES)),

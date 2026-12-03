@@ -7,25 +7,35 @@
   <a class="btn" href="{% url 'gestao:cliente_novo' %}">+ Novo cliente</a>
 </div>
 <form class="filtros" method="get">
+  {% if letra %}<input type="hidden" name="letra" value="{{ letra }}">{% endif %}
   <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Pesquisar nome ou NIF" aria-label="Pesquisar">
   <button class="btn secundario" type="submit">Pesquisar</button>
+  {% if request.GET.q or letra %}<a class="small" href="{% url 'gestao:clientes' %}">Limpar filtros</a>{% endif %}
 </form>
+<nav class="alfabeto" aria-label="Filtrar clientes pela primeira letra">
+  <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}{% endif %}" class="{% if not letra %}ativo{% endif %}">Todos</a>
+  {% for l, existe in letras %}
+    {% if existe %}<a href="?letra={{ l }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}" class="{% if l == letra %}ativo{% endif %}"{% if l == letra %} aria-current="true"{% endif %}>{{ l }}</a>
+    {% else %}<span aria-disabled="true">{{ l }}</span>{% endif %}
+  {% endfor %}
+</nav>
 <div class="tabela-caixa">
 <table>
   <thead><tr><th>Cliente</th><th>NIF</th><th>Tipo</th><th>Contacto</th><th>Encomendas</th><th>Estado</th><th></th></tr></thead>
   <tbody>
   {% for c in linhas %}
   <tr>
-    <td><a href="{% url 'gestao:cliente_editar' c.id_cliente %}">{{ c.nome }}</a></td>
+    <td><a href="{% url 'gestao:cliente_editar' c.id_cliente %}">{{ c.nome }}</a>{% if c.generico %} <span class="etiqueta ouro">Genérico</span>{% endif %}</td>
     <td class="mono">{{ c.nif }}</td>
     <td>{{ c.tipo_entidade|default:"—" }}</td>
     <td>{{ c.email }}<br><span class="soft small">{{ c.telefone|default:"" }}</span></td>
     <td class="mono">{{ c.encomendas }}</td>
     <td>{% if c.ativo %}<span class="etiqueta ouro">Ativo</span>{% else %}<span class="etiqueta">Inativo</span>{% endif %}</td>
     <td class="acoes">
+      {% if c.generico %}<span class="soft small">Sem conta · sempre ativo</span>{% else %}
       <form class="inline" method="post" action="{% url 'gestao:ativar_cliente' c.id_cliente %}">{% csrf_token %}
         <button class="btn secundario pequeno" type="submit">{% if c.ativo %}Desativar{% else %}Ativar{% endif %}</button>
-      </form>
+      </form>{% endif %}
     </td>
   </tr>
   {% empty %}

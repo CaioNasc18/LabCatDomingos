@@ -78,6 +78,19 @@ def dentes_fdi():
 
 
 @register.filter
+def tipo_dente(n):
+    """Forma usada no desenho do odontograma (FDI: o 2.º algarismo é a posição na arcada)."""
+    posicao = int(n) % 10
+    if posicao in (1, 2):
+        return "incisivo"
+    if posicao == 3:
+        return "canino"
+    if posicao in (4, 5):
+        return "pre-molar"
+    return "molar"
+
+
+@register.filter
 def lista_dentes(texto):
     """'11, 12' -> {11, 12}"""
     if not texto:

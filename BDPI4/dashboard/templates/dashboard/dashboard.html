@@ -33,7 +33,7 @@
   <div class="cartao">
     <div class="cartao-titulo"><h2>Prazos próximos e em atraso</h2></div>
     <table>
-      <thead><tr><th>Encomenda</th><th>Cliente</th><th>Estado</th><th>Prazo</th></tr></thead>
+      <thead><tr><th>Encomenda</th><th>Cliente</th><th>Estado</th><th>Prazo</th><th><span class="sr">Ações</span></th></tr></thead>
       <tbody>
       {% for p in prazos %}
       <tr>
@@ -41,9 +41,10 @@
         <td>{{ p.cliente }}</td>
         <td><span class="estado {{ p.estado|estado_css }}">{{ p.estado }}</span></td>
         <td class="mono {{ p.dias|prazo_css }}">{{ p.data_limite|date:"d/m" }} · {{ p.dias|dias }}</td>
+        <td class="acoes"><a class="btn secundario pequeno" href="{% url 'encomendas:detalhe' p.id_encomenda %}">Ver</a></td>
       </tr>
       {% empty %}
-      <tr><td colspan="4" class="vazio">Nenhuma encomenda em atraso ou a vencer nos próximos 3 dias.</td></tr>
+      <tr><td colspan="5" class="vazio">Nenhuma encomenda em atraso ou a vencer nos próximos 3 dias.</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -52,16 +53,17 @@
   <div class="cartao">
     <div class="cartao-titulo"><h2>Pedidos por aceitar</h2><a class="small" href="{% url 'encomendas:pedidos' %}">Ver todos</a></div>
     <table>
-      <thead><tr><th>Pedido</th><th>Cliente</th><th>Trabalhos</th><th>Recebido</th></tr></thead>
+      <thead><tr><th>Pedido</th><th>Cliente</th><th>Trabalhos</th><th>Recebido</th><th><span class="sr">Ações</span></th></tr></thead>
       <tbody>
       {% for p in pedidos %}
       <tr>
         <td class="mono"><a href="{% url 'encomendas:detalhe' p.id_encomenda %}">{{ p.codigo }}</a></td>
         <td>{{ p.cliente }}</td><td>{{ p.tipos|default:"—" }}</td>
         <td class="mono soft">{{ p.data_criacao|date:"d/m H:i" }}</td>
+        <td class="acoes"><a class="btn secundario pequeno" href="{% url 'encomendas:detalhe' p.id_encomenda %}">Ver</a></td>
       </tr>
       {% empty %}
-      <tr><td colspan="4" class="vazio">Sem pedidos por aceitar.</td></tr>
+      <tr><td colspan="5" class="vazio">Sem pedidos por aceitar.</td></tr>
       {% endfor %}
       </tbody>
     </table>

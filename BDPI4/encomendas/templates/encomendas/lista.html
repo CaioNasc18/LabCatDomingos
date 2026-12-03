@@ -18,7 +18,7 @@
 </form>
 <div class="tabela-caixa">
 <table>
-  <thead><tr><th>Código</th><th>Cliente</th><th>Trabalhos</th><th>Estado</th><th>Criada</th><th>Prazo</th></tr></thead>
+  <thead><tr><th>Código</th><th>Cliente</th><th>Trabalhos</th><th>Estado</th><th>Criada</th><th>Prazo</th><th><span class="sr">Ações</span></th></tr></thead>
   <tbody>
   {% for e in linhas %}
   <tr>
@@ -28,9 +28,10 @@
     <td><span class="estado {{ e.estado|estado_css }}">{{ e.estado }}</span></td>
     <td class="mono soft">{{ e.data_criacao|date:"d/m/Y" }}</td>
     <td class="mono {% if e.estado != 'Concluído' and e.estado != 'Entregue' %}{{ e.dias|prazo_css }}{% endif %}">{{ e.data_limite|date:"d/m/Y"|default:"—" }}</td>
+    <td class="acoes"><a class="btn secundario pequeno" href="{% url 'encomendas:detalhe' e.id_encomenda %}">Ver detalhes <span aria-hidden="true">→</span></a></td>
   </tr>
   {% empty %}
-  <tr><td colspan="6" class="vazio">Nenhuma encomenda encontrada.</td></tr>
+  <tr><td colspan="7" class="vazio">Nenhuma encomenda encontrada.</td></tr>
   {% endfor %}
   </tbody>
 </table>

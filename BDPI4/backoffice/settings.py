@@ -72,7 +72,7 @@ WSGI_APPLICATION = "backoffice.wsgi.application"
 # Base de dados — Neon (PostgreSQL na cloud)
 # DATABASE_URL é a connection string copiada do painel do Neon:
 #   postgresql://utilizador:password@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require
-# ------------------------------------------------------------------    ---
+# ---------------------------------------------------------------------
 def _db_config(url):
     u = urlparse(url)
     opcoes = {k: v[0] for k, v in parse_qs(u.query).items()}
@@ -116,7 +116,14 @@ STATIC_ROOT = BASE_DIR / "staticfiles"   # python manage.py collectstatic (só e
 # Em desenvolvimento ficam na pasta media/. No Render o disco é temporário:
 # em produção têm de ir para o armazenamento S3 previsto na arquitetura.
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
-TAMANHO_MAXIMO_FICHEIRO = 250 * 1024 * 1024        # 250 MB, como no protótipo
+# Onde fica o conteúdo dos ficheiros enviados:
+#   "disco" (predefinido) -> pasta MEDIA_ROOT; bom no computador de cada um
+#   "bd"                  -> tabela anexo_conteudo no Neon; usar no Render,
+#                            porque o disco do Render apaga-se a cada deploy
+ARMAZENAMENTO = os.environ.get("ARMAZENAMENTO", "disco").lower()
+# Limite por ficheiro (MB). Na BD convém ser menor: o plano grátis do Neon tem 0,5 GB.
+TAMANHO_MAXIMO_FICHEIRO = int(os.environ.get(
+    "TAMANHO_MAXIMO_MB", "25" if ARMAZENAMENTO == "bd" else "250")) * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
 # Render: o HTTPS termina no proxy; o Django tem de confiar no cabeçalho

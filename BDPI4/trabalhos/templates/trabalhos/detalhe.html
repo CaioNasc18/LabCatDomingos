@@ -10,6 +10,7 @@
     <p><span class="mono">{{ t.codigo }}</span> · {{ t.cliente }}{% if t.paciente %} · {{ t.paciente }}{% if t.idade_paciente is not None %} ({{ t.idade_paciente }} anos){% endif %}{% endif %}
       {% if t.data_limite %} · <span class="mono {{ t.dias|prazo_css }}">prazo {{ t.data_limite|date:"d/m/Y" }} · {{ t.dias|dias }}</span>{% endif %}</p>
   </div>
+  {% if ver_encomenda %}<a class="btn secundario" href="{% url 'encomendas:detalhe' t.id_encomenda %}">Ver encomenda {{ t.codigo }} <span aria-hidden="true">→</span></a>{% endif %}
 </div>
 
 <nav class="separadores" aria-label="Secções do trabalho">
@@ -117,8 +118,7 @@
       <h2>Especificações</h2>
       <dl class="campos" style="margin-bottom:14px">
         <dt>Natureza</dt><dd>{{ t.natureza|default:"—" }}</dd>
-        <dt>Cor</dt><dd class="mono">{{ t.cor|default:"—" }}</dd>
-        <dt>Dentes</dt><dd class="mono">{{ t.dentes|default:"—" }}</dd>
+        <dt>Cor do paciente</dt><dd class="mono">{{ t.cor|default:"—" }}</dd>
         <dt>Material</dt><dd>{{ t.material_a_enviar|default:"—" }}</dd>
         <dt>Consulta</dt><dd class="mono">{{ t.data_prevista_consulta|date:"d/m/Y"|default:"—" }}</dd>
       </dl>

@@ -7,7 +7,7 @@ from .db import como_utilizador, execute, query, query_one
 
 
 def login_view(request):
-    """O formulário de login é agora a página /area-reservada/ (React, app webpage)."""
+    """O login é o painel lateral da página inicial (app webpage)."""
     return redirect("webpage:area_reservada")
 
 

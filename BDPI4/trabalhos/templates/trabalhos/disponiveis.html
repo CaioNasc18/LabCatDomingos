@@ -12,13 +12,13 @@
 </form>
 <div class="tabela-caixa">
 <table>
-  <thead><tr><th>Encomenda</th><th>Trabalho</th><th>Paciente · dentes</th><th>Cliente</th><th>Estado</th><th>Prazo</th><th></th></tr></thead>
+  <thead><tr><th>Encomenda</th><th>Trabalho</th><th>Paciente</th><th>Cliente</th><th>Estado</th><th>Prazo</th><th></th></tr></thead>
   <tbody>
   {% for t in linhas %}
   <tr>
     <td class="mono">{{ t.codigo }}</td>
     <td>{{ t.tipo_trabalho }}</td>
-    <td>{{ t.paciente|default:"—" }}<br><span class="soft small mono">{{ t.dentes|default:"" }}</span></td>
+    <td>{{ t.paciente|default:"—" }}{% if t.dentes %}<br><span class="soft small">{% with n=t.dentes|lista_dentes|length %}{{ n }} dente{{ n|pluralize }}{% endwith %}</span>{% endif %}</td>
     <td>{{ t.cliente }}</td>
     <td><span class="estado {{ t.estado_trabalho|estado_css }}">{{ t.estado_trabalho }}</span></td>
     <td class="mono {{ t.dias_ate_limite|prazo_css }}">{{ t.data_limite|date:"d/m/Y" }}<br><span class="small">{{ t.dias_ate_limite|dias }}</span></td>

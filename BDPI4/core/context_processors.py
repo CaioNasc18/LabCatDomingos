@@ -5,6 +5,8 @@ Zonas do administrador: Painel, Encomendas, Execução, Gestão, Sistema (capít
 """
 from django.urls import reverse
 
+from django.conf import settings
+
 from .db import query_one
 
 # (zona, [(rótulo, nome do url, funcionalidades que dão acesso)])
@@ -73,4 +75,9 @@ def backoffice(request):
         "SELECT COUNT(*) AS n FROM notificacao WHERE id_utilizador = %s AND NOT lida",
         [s["id_utilizador"]],
     )["n"]
-    return {"menu": menu, "notificacoes_por_ler": por_ler}
+    nome = (s.get("nome") or "?").split()
+    return {
+        "menu": menu, "notificacoes_por_ler": por_ler,
+        "iniciais": (nome[0][0] + (nome[-1][0] if len(nome) > 1 else "")).upper(),
+        "limite_mb": settings.TAMANHO_MAXIMO_FICHEIRO // (1024 * 1024),
+    }

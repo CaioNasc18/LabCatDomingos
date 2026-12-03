@@ -2,7 +2,7 @@
 {% load core_extras %}
 {% comment %}
   Lista genérica. Contexto: titulo, descricao, colunas [(chave, rótulo)], linhas,
-  link {url, chave} (a 1.ª coluna abre o detalhe), mono [chaves em IBM Plex Mono],
+  link {url, chave} (a 1.ª coluna e o botão "Ver detalhes" abrem o detalhe), mono [chaves em IBM Plex Mono],
   estado [chaves mostradas como etiqueta de estado], vazio, pesquisa (placeholder).
 {% endcomment %}
 {% block titulo %}{{ titulo }}{% endblock %}
@@ -19,7 +19,7 @@
 {% endif %}
 <div class="tabela-caixa">
 <table>
-  <thead><tr>{% for chave, rotulo in colunas %}<th>{{ rotulo }}</th>{% endfor %}</tr></thead>
+  <thead><tr>{% for chave, rotulo in colunas %}<th>{{ rotulo }}</th>{% endfor %}{% if link %}<th><span class="sr">Ações</span></th>{% endif %}</tr></thead>
   <tbody>
   {% for linha in linhas %}
   <tr>
@@ -34,9 +34,10 @@
       </td>
       {% endwith %}
     {% endfor %}
+    {% if link %}<td class="acoes"><a class="btn secundario pequeno" href="{% url link.url linha|obter:link.chave %}">Ver detalhes <span aria-hidden="true">→</span></a></td>{% endif %}
   </tr>
   {% empty %}
-  <tr><td colspan="{{ colunas|length }}" class="vazio">{{ vazio|default:"Sem registos." }}</td></tr>
+  <tr><td colspan="{{ colunas|length|add:1 }}" class="vazio">{{ vazio|default:"Sem registos." }}</td></tr>
   {% endfor %}
   </tbody>
 </table>

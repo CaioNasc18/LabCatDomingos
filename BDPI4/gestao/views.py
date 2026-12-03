@@ -32,16 +32,22 @@ def _password_valida(request, password):
 @requer_funcionalidade("Gestão de clientes")
 def clientes(request):
     q = (request.GET.get("q") or "").strip() or None
+    letra = (request.GET.get("letra") or "").strip().upper()[:1] or None
+    inicial = "translate(upper(left(c.nome, 1)), 'ÁÀÂÃÉÈÊÍÌÓÒÔÕÚÙÇ', 'AAAAEEEIIOOOOUUC')"
     linhas = query(
-        """SELECT c.id_cliente, c.nome, c.nif, c.tipo_entidade, u.email, u.telefone,
-                  (c.ativo AND u.ativo) AS ativo,
+        f"""SELECT c.id_cliente, c.nome, c.nif, c.tipo_entidade, c.generico, u.email, u.telefone,
+                  (c.ativo AND (u.ativo OR c.generico)) AS ativo,
                   (SELECT COUNT(*) FROM encomenda e WHERE e.id_cliente = c.id_cliente) AS encomendas
            FROM cliente c JOIN utilizador u ON u.id_utilizador = c.id_utilizador
            WHERE (%s::TEXT IS NULL OR c.nome ILIKE '%%' || %s || '%%' OR c.nif ILIKE '%%' || %s || '%%')
-           ORDER BY c.nome""",
-        [q, q, q],
+             AND (%s::TEXT IS NULL OR {inicial} = %s)
+           ORDER BY c.generico DESC, c.nome""",
+        [q, q, q, letra, letra],
     )
-    return render(request, "gestao/clientes.html", {"linhas": linhas})
+    # Letras com clientes (as outras aparecem desativadas no filtro)
+    com_clientes = {l["l"] for l in query(f"SELECT DISTINCT {inicial} AS l FROM cliente c WHERE NOT c.generico")}
+    letras = [(chr(c), chr(c) in com_clientes) for c in range(ord("A"), ord("Z") + 1)]
+    return render(request, "gestao/clientes.html", {"linhas": linhas, "letras": letras, "letra": letra})
 
 
 @requer_funcionalidade("Gestão de clientes")
@@ -92,6 +98,9 @@ def cliente_form(request, id_cliente=None):
 @require_POST
 @requer_funcionalidade("Gestão de clientes")
 def ativar_cliente(request, id_cliente):
+    if query_one("SELECT 1 FROM cliente WHERE id_cliente = %s AND generico", [id_cliente]):
+        messages.error(request, "O cliente genérico não pode ser desativado.")
+        return redirect("gestao:clientes")
     with como_utilizador(request.session["id_utilizador"]):
         execute("UPDATE cliente SET ativo = NOT ativo WHERE id_cliente = %s", [id_cliente])
         execute("""UPDATE utilizador u SET ativo = c.ativo FROM cliente c

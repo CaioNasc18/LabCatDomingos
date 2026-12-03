@@ -1,25 +1,9 @@
-{# Notas: lista + formulário. Variáveis: notas, trabalhos, acao_url, interna (mostrar escolha de visibilidade), voltar #}
-<div class="lado">
-  <div class="notas">
-    {% for n in notas %}
-    <article class="nota">
-      <header>
-        <span><b style="color:var(--text)">{{ n.autor }}</b> · {{ n.tipo_trabalho }}</span>
-        <span>
-          {% if interna %}{% if n.visibilidade == "cliente" %}<span class="etiqueta ouro">Visível ao cliente</span>{% else %}<span class="etiqueta">Interna</span>{% endif %}{% endif %}
-          <span class="mono">{{ n.data_criacao|date:"d/m/Y H:i" }}</span>
-        </span>
-      </header>
-      <p>{{ n.conteudo }}</p>
-    </article>
-    {% empty %}
-    <p class="soft">Ainda não há notas.</p>
-    {% endfor %}
-  </div>
-  <form class="cartao" method="post" action="{{ acao_url }}">
+{# Notas: formulário à esquerda, lista à direita (mais antigas primeiro, as novas no fim). Variáveis: notas, trabalhos, acao_url, interna (mostrar escolha de visibilidade), voltar #}
+<div class="lado formulario-primeiro">
+  <form class="cartao formulario-lateral" method="post" action="{{ acao_url }}">
     {% csrf_token %}
     <input type="hidden" name="voltar" value="{{ voltar }}">
-    <h2>Nova nota</h2>
+    <h2>Criar nota</h2>
     {% if trabalhos|length > 1 %}
     <div class="campo"><label for="nota-trabalho">Trabalho</label>
       <select id="nota-trabalho" name="trabalho" required>
@@ -39,4 +23,20 @@
     {% else %}<p class="ajuda" style="margin-top:-6px">A nota fica visível para o laboratório.</p>{% endif %}
     <button class="btn" type="submit">Guardar nota</button>
   </form>
+  <div class="notas" aria-live="polite">
+    {% for n in notas %}
+    <article class="nota">
+      <header>
+        <span><b style="color:var(--text)">{{ n.autor }}</b> · {{ n.tipo_trabalho }}</span>
+        <span>
+          {% if interna %}{% if n.visibilidade == "cliente" %}<span class="etiqueta ouro">Visível ao cliente</span>{% else %}<span class="etiqueta">Interna</span>{% endif %}{% endif %}
+          <span class="mono">{{ n.data_criacao|date:"d/m/Y H:i" }}</span>
+        </span>
+      </header>
+      <p>{{ n.conteudo }}</p>
+    </article>
+    {% empty %}
+    <p class="soft vazio-bloco">Ainda não há notas. As novas notas aparecem aqui, por ordem.</p>
+    {% endfor %}
+  </div>
 </div>

@@ -23,6 +23,7 @@
   /* cores dos estados */
   --st-em-avaliacao: #a89bff;
   --st-por-iniciar: #9aa3ad;
+  --st-por-aprovar: var(--st-por-iniciar);
   --st-em-processamento: #5aa9e6;
   --st-em-espera: #e8a33d;
   --st-em-prova: #4cc3b0;
@@ -101,12 +102,33 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .principal { min-width: 0; display: flex; flex-direction: column; }
 .topo {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  padding: 14px 28px; border-bottom: 1px solid var(--line); background: var(--bg);
+  min-height: 62px; padding: 10px 28px; border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px);
   position: sticky; top: 0; z-index: 5;
 }
-.topo-acoes { display: flex; align-items: center; gap: 10px; }
-.topo .utilizador { text-align: right; line-height: 1.25; }
-.topo .utilizador small { color: var(--soft); display: block; font-size: 12px; }
+.topo-local { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topo-marca { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent); }
+.topo-migalhas { font-size: 13px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topo-acoes { display: flex; align-items: center; gap: 10px; flex: none; }
+.topo-grupo { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.topo-grupo .icone-btn { border-color: transparent; width: 32px; height: 32px; }
+.topo-grupo .icone-btn:hover { background: var(--surface-2); border-color: transparent; }
+.topo-divisor { width: 1px; height: 24px; background: var(--line); }
+.topo .utilizador {
+  display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px; border-radius: 999px;
+  color: inherit; line-height: 1.2; border: 1px solid transparent;
+}
+.topo .utilizador:hover { text-decoration: none; background: var(--surface); border-color: var(--line); }
+.topo .utilizador small { color: var(--soft); display: block; font-size: 11.5px; }
+.utilizador-texto { font-weight: 500; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--gold) 20%, var(--surface)); color: var(--gold);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+}
+.icone-btn.sair:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
 .icone-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line);
@@ -130,16 +152,21 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .mensagem.success { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 10%, transparent); }
 
 /* ---------- Cartões, grelhas ---------- */
-.cartao { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; overflow-x: auto; }
+.cartao { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
 .cartao + .cartao { margin-top: 16px; }
 .grelha-2 > .cartao + .cartao, .grelha-3 > .cartao + .cartao { margin-top: 0; }
 td.mono { white-space: nowrap; }
 h1.mono { font-size: 22px; font-weight: 600; }
 .cartao-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .cartao-titulo h2 { margin: 0; }
-.grelha-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.grelha-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grelha-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grelha-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+input, select, textarea { max-width: 100%; }
 .lado { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+/* Notas e ficheiros: o formulário fica à esquerda e acompanha a página ao descer */
+.lado.formulario-primeiro { grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); }
+.formulario-lateral { position: sticky; top: 78px; }
+.vazio-bloco { padding: 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius); text-align: center; margin: 0; }
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
@@ -149,9 +176,9 @@ h1.mono { font-size: 22px; font-weight: 600; }
 .kpi.destaque .n { color: var(--gold); }
 .kpi.alerta .n { color: var(--danger); }
 
-.campos { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; }
+.campos { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px 18px; margin: 0; }
 .campos dt { color: var(--soft); }
-.campos dd { margin: 0; }
+.campos dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
 
 /* ---------- Tabelas ---------- */
 .tabela-caixa { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
@@ -177,7 +204,7 @@ td.acoes { text-align: right; white-space: nowrap; }
 }
 .estado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
 .estado.em-avaliacao { --c: var(--st-em-avaliacao); }
-.estado.por-iniciar { --c: var(--st-por-iniciar); }
+.estado.por-iniciar, .estado.por-aprovar { --c: var(--st-por-iniciar); }
 .estado.em-processamento { --c: var(--st-em-processamento); }
 .estado.em-espera { --c: var(--st-em-espera); }
 .estado.em-prova { --c: var(--st-em-prova); }
@@ -202,7 +229,7 @@ input[type=search], input[type=number], input[type=tel], select, textarea {
 textarea { min-height: 84px; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--gold) 60%, transparent); outline-offset: 0; border-color: transparent; }
 input[type=file] { font: inherit; color: var(--soft); }
-.ajuda { font-size: 12px; color: var(--soft); margin-top: 4px; }
+.ajuda { font-size: 12px; color: var(--soft); margin-top: 4px; overflow-wrap: anywhere; }
 .obrigatorio::after { content: " *"; color: var(--gold); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -251,20 +278,38 @@ form.inline { display: inline; }
 .etapas .det { font-size: 12px; color: var(--soft); }
 
 /* ---------- Odontograma (FDI) ---------- */
-.odontograma { display: grid; gap: 6px; }
-.arcada { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; }
+.odontograma { display: grid; gap: 6px; min-width: 0; }
+.odontograma-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.odontograma-acoes [aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.arcada { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; align-items: end; }
+.arcada.inferior { align-items: start; }
 .arcada .meio { border-left: 1px dashed var(--line-strong); }
 .arcada-rotulo { font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; }
-.dente { position: relative; }
-.dente input { position: absolute; opacity: 0; pointer-events: none; }
-.dente span, .dente.fixo {
-  display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 6px;
-  border: 1px solid var(--line-strong); font-family: "IBM Plex Mono", monospace; font-size: 11.5px;
-  color: var(--soft); cursor: pointer; user-select: none; background: var(--surface-2);
+.dente {
+  position: relative; display: flex; justify-content: center; padding: 3px 1px; border-radius: 6px;
+  cursor: pointer; user-select: none;
+  /* cores do desenho (as formas em _dentes_svg.html usam estas variáveis) */
+  --coroa: var(--surface-2); --raiz: transparent; --contorno: var(--line-strong);
 }
+.dente input { position: absolute; opacity: 0; pointer-events: none; }
+.dente-img { width: 100%; max-width: 26px; height: auto; display: block; overflow: visible; transition: transform 120ms ease; }
+.arcada.inferior .dente-img { transform: rotate(180deg); }
+/* As regras visam as formas originais (<symbol>); cada <use> herda as variáveis do seu .dente */
+symbol[id^="dente-"] .coroa, symbol[id^="dente-"] .raiz { stroke: var(--contorno); stroke-width: 1.2; stroke-linejoin: round; }
+symbol[id^="dente-"] .coroa { fill: var(--coroa); }
+symbol[id^="dente-"] .raiz { fill: var(--raiz); stroke-dasharray: 2 1.6; }
+.dente:hover { --contorno: var(--gold); }
+.dente:has(input:checked), .dente.fixo.sel {
+  --coroa: var(--gold); --raiz: color-mix(in srgb, var(--gold) 28%, transparent); --contorno: var(--gold);
+}
+.dente:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 1px; }
 .dente.fixo { cursor: default; }
-.dente input:checked + span, .dente.fixo.sel { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); font-weight: 600; }
-.dente input:focus-visible + span { outline: 2px solid var(--gold); }
+.dente.fixo:hover { --contorno: var(--line-strong); }
+.dente.fixo.sel:hover { --contorno: var(--gold); }
+.odontograma-legenda { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--soft); margin-top: 2px; }
+.odontograma-legenda .amostra { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--line-strong); background: var(--surface-2); display: inline-block; }
+.odontograma-legenda .amostra.sel { background: var(--gold); border-color: var(--gold); }
+.odontograma-legenda .amostra:not(:first-child) { margin-left: 8px; }
 
 /* ---------- Trabalho na nova encomenda ---------- */
 .trabalho-bloco { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; background: var(--surface-2); }
@@ -308,10 +353,54 @@ details.acao .corpo { padding: 0 14px 14px; }
 .marca-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line-strong); background: transparent; color: var(--soft); cursor: pointer; font-weight: 700; }
 .marca-btn.sim { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
 
-/* ---------- Ecrãs pequenos ---------- */
-@media (max-width: 980px) {
-  .lado, .grelha-2, .grelha-3 { grid-template-columns: 1fr; }
+/* ---------- Filtro alfabético ---------- */
+.alfabeto { display: flex; flex-wrap: wrap; gap: 4px; margin: -6px 0 16px; }
+.alfabeto a, .alfabeto span {
+  min-width: 30px; height: 30px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 7px; border: 1px solid var(--line); font-size: 12.5px; font-weight: 500; color: var(--text);
 }
+.alfabeto a:hover { border-color: var(--gold); text-decoration: none; }
+.alfabeto a.ativo { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.alfabeto span { color: var(--soft); opacity: 0.45; }
+
+/* ---------- Ficheiros escolhidos (antes de enviar) ---------- */
+.ficheiros-escolhidos { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.ficheiros-escolhidos li {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 6px 6px 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2);
+  font-size: 12.5px; min-width: 0;
+}
+.ficheiros-escolhidos li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+input[type=file] { max-width: 100%; }
+
+/* ---------- Ecrãs pequenos ---------- */
+@media (max-width: 1100px) {
+  /* Os cartões com tabelas largas deixam de ficar lado a lado antes de apertarem */
+  .grelha-2:has(table), .lado:has(.tabela-caixa table) { grid-template-columns: 1fr; }
+  .formulario-lateral { position: static; }
+}
+@media (max-width: 980px) {
+  .lado, .lado.formulario-primeiro, .grelha-2, .grelha-3 { grid-template-columns: 1fr; }
+}
+/* Tabelas que não cabem: cada linha passa a cartão com "coluna: valor" (classe e data-label postas pelo JS) */
+table.empilhada thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+table.empilhada, table.empilhada tbody, table.empilhada tr, table.empilhada td { display: block; width: 100%; }
+table.empilhada tr { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+table.empilhada tbody tr:last-child { border-bottom: 0; }
+.cartao table.empilhada tr { padding-left: 0; padding-right: 0; }
+table.empilhada td {
+  border: 0; padding: 3px 0 !important; display: flex; gap: 12px; justify-content: space-between; align-items: baseline;
+  text-align: right; white-space: normal; overflow-wrap: anywhere;
+}
+table.empilhada td::before {
+  content: attr(data-label); color: var(--soft); font-size: 11.5px; text-transform: uppercase;
+  letter-spacing: 0.04em; text-align: left; flex: none; max-width: 45%;
+}
+table.empilhada td:not([data-label])::before, table.empilhada td[data-label=""]::before,
+table.empilhada td.acoes::before { content: none; }
+table.empilhada td.acoes { justify-content: flex-end; padding-top: 8px !important; flex-wrap: wrap; }
+table.empilhada td.vazio { display: block; text-align: center; }
+table.empilhada td.mono { white-space: normal; }
 .menu-btn { display: none; }
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; }
@@ -321,8 +410,9 @@ details.acao .corpo { padding: 0 14px 14px; }
   .nav-zona { display: none; min-width: 150px; }
   .sidebar.aberta .nav-zona { display: block; }
   .sidebar-rodape { display: none; }
-  .topo { position: static; }
+  .topo { position: static; min-height: 0; }
   .topo, .conteudo { padding-left: 16px; padding-right: 16px; }
+  .utilizador-texto, .topo-divisor { display: none; }
+  .topo .utilizador { padding: 0; }
   .filtros input[type=search] { width: 100%; }
-  .arcada span { font-size: 10px; }
 }
