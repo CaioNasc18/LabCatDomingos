@@ -35,7 +35,7 @@ SERVICOS = [
 
 # Contactos da secção "Contactos" (iguais aos do protótipo no Figma Make — trocar pelos reais)
 CONTACTOS = {
-    "email": "hello@labo.pt",
+    "email": "admin@labcatdomingos.pt",
     "telefone": "+351 220 000 000",
     "telefone_link": "+351220000000",
     "morada": ["Rua do Campo Alegre, 1021", "4150—180 Porto, Portugal"],
