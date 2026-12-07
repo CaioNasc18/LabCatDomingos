@@ -125,15 +125,17 @@ def area_reservada(request):
 def pedir_credenciais(request):
     d = {k: (request.POST.get(k) or "").strip() for k in CAMPOS_PEDIDO}
     d["email"] = d["email"].lower()
-    d["nif"] = re.sub(r"\s", "", d["nif"])
+    d["nif"] = re.sub(r"[\s.\-]", "", d["nif"])     # tira espaços, pontos e traços
     if request.POST.get("site_web"):          # campo escondido: só os robôs o preenchem
         return redirect("/?pedido=enviado#pedir-credenciais")
 
     erros = []
     if not all(d[k] for k in ("entidade", "nif", "responsavel", "email", "telefone")):
         erros.append("Preencha os campos obrigatórios.")
-    if d["nif"] and not nif_valido(d["nif"]):
-        erros.append("NIF inválido (9 algarismos).")
+    if d["nif"] and not re.fullmatch(r"\d{9}", d["nif"]):
+        erros.append("O NIF tem de ter 9 algarismos.")
+    elif d["nif"] and not nif_valido(d["nif"]):
+        erros.append("NIF inválido: confirme os algarismos (o último não corresponde a um NIF português).")
     if d["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", d["email"]):
         erros.append("E-mail inválido.")
     if d["tipo_entidade"] and d["tipo_entidade"] not in TIPOS_ENTIDADE:
