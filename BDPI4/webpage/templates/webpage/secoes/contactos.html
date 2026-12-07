@@ -28,20 +28,31 @@
     </div>
   </div>
 
-  <div class="pedido-conta" id="pedir-credenciais">
-    <div class="pedido-conta__intro">
-      <p class="eyebrow">Pedir credenciais</p>
-      <h3>Ainda não tem acesso?</h3>
-      <p>Peça uma conta para enviar casos e acompanhar os trabalhos na área reservada e na app.
-         O laboratório confirma os dados e envia-lhe um e-mail quando a conta estiver aprovada.</p>
+  <div class="pedido-conta{% if pedido.erros %} aberto{% endif %}" id="pedir-credenciais">
+    <div class="pedido-conta__topo">
+      <div class="pedido-conta__intro">
+        <p class="eyebrow">Pedir credenciais</p>
+        <h3>Ainda não tem acesso?</h3>
+        <p>Peça uma conta para enviar casos e acompanhar os trabalhos. O laboratório confirma os dados
+           e avisa quando a conta estiver aprovada.</p>
+      </div>
+      {% if not pedido.enviado %}
+      <button class="pedido-conta__abrir" type="button" aria-expanded="{% if pedido.erros %}true{% else %}false{% endif %}"
+              aria-controls="pedido-conta-corpo">
+        <span class="pedido-conta__abrir-texto">{% if pedido.erros %}Fechar formulário{% else %}Pedir credenciais{% endif %}</span>
+        <span class="pedido-conta__seta" aria-hidden="true">↓</span>
+      </button>
+      {% endif %}
     </div>
 
     {% if pedido.enviado %}
     <div class="pedido-conta__ok" role="status">
       <strong>Pedido enviado.</strong>
-      Vamos confirmar os dados e enviaremos um e-mail quando a conta estiver aprovada.
+      Vamos confirmar os dados e avisaremos quando a conta estiver aprovada.
     </div>
     {% else %}
+    <noscript><style>.pedido-conta__corpo { display: block !important; }</style></noscript>
+    <div class="pedido-conta__corpo" id="pedido-conta-corpo"{% if not pedido.erros %} hidden{% endif %}>
     <form class="pedido-conta__form" method="post" action="{% url 'webpage:pedir_credenciais' %}#pedir-credenciais" novalidate>
       {% csrf_token %}
       {% if pedido.erros %}
@@ -81,6 +92,7 @@
       </label>
       <button class="pc-enviar pc-largo" type="submit"><span>Enviar pedido</span><span aria-hidden="true">↗</span></button>
     </form>
+    </div>
     {% endif %}
   </div>
 </section>

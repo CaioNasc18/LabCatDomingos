@@ -1729,15 +1729,25 @@ main { overflow-x: clip; }
    PEDIR CREDENCIAIS (na secção Contactos, sobre o amarelo)
    ========================================================= */
 .pedido-conta {
-  grid-column: 2; position: relative; margin-top: 110px; padding-top: 48px;
+  grid-column: 2; position: relative; margin-top: 110px; padding-top: 40px;
   border-top: 2px solid var(--ink);
-  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px;
 }
+.pedido-conta__topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+.pedido-conta__abrir {
+  display: inline-flex; align-items: center; gap: 22px; flex: none;
+  background: var(--ink); color: var(--paper); padding: 17px 20px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; transition: background 0.2s;
+}
+.pedido-conta__abrir:hover { background: #2a2a26; }
+.pedido-conta__seta { color: var(--yellow); font-size: 15px; transition: transform 0.25s ease; }
+.pedido-conta.aberto .pedido-conta__seta { transform: rotate(180deg); }
+.pedido-conta__corpo { margin-top: 40px; }
+.pedido-conta__ok { margin-top: 32px; }
 .pedido-conta__intro h3 {
-  font-family: "Barlow Condensed", sans-serif; font-size: clamp(38px, 4vw, 60px); font-weight: 500;
-  letter-spacing: -0.03em; line-height: 0.95; margin-top: 28px; text-transform: uppercase;
+  font-family: "Barlow Condensed", sans-serif; font-size: clamp(34px, 3.4vw, 52px); font-weight: 600;
+  letter-spacing: -0.03em; line-height: 0.95; margin-top: 22px; text-transform: uppercase;
 }
-.pedido-conta__intro > p:last-child { font-size: 13px; line-height: 1.75; margin-top: 22px; max-width: 420px; }
+.pedido-conta__intro > p:last-child { font-size: 14px; line-height: 1.7; margin-top: 18px; max-width: 520px; }
 .pedido-conta__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; align-content: start; }
 .pc-largo { grid-column: 1 / -1; }
 .pc-campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -1766,7 +1776,10 @@ main { overflow-x: clip; }
 .campo-site { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 @media (max-width: 900px) {
-  .pedido-conta { grid-column: 1; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 85px; }
+  .pedido-conta { grid-column: 1; margin-top: 85px; }
+}
+@media (max-width: 620px) {
+  .pedido-conta__abrir { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 620px) {
   .pedido-conta__form { grid-template-columns: minmax(0, 1fr); }
@@ -1794,3 +1807,19 @@ main { overflow-x: clip; }
   letter-spacing: 0.14em; text-transform: uppercase;
 }
 .pagina-acesso .login__back:hover { color: var(--gold); }
+
+/* Contactos sobre o amarelo: letra mais grossa para se ler melhor */
+.contact { font-weight: 400; }
+.contact .eyebrow, .contact .section-label, .contact-details small { font-weight: 700; }
+.contact-details div { font-size: 13.5px; font-weight: 500; }
+.contact-main h2 { font-weight: 600; }
+.contact-main > a { font-weight: 500; }
+.pc-campo label { font-weight: 700; font-size: 10px; }
+.pc-campo input, .pc-campo select { font-weight: 500; border-bottom-color: rgba(7, 7, 6, 0.6); }
+.pc-campo input::placeholder { color: rgba(7, 7, 6, 0.5); }
+.pc-campo small, .pc-consentimento { font-weight: 500; }
+.pedido-conta__intro > p:last-child { font-weight: 500; }
+/* E-mail em destaque: cabe na coluna mesmo sendo comprido */
+.contact-main > a { font-size: clamp(26px, 3.6vw, 56px); gap: 16px; align-items: center; }
+.contact-main > a > :first-child, .contact-main > a { overflow-wrap: anywhere; min-width: 0; }
+.contact-main > a span { flex: none; }

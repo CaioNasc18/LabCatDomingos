@@ -35,6 +35,34 @@
     nav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", fechar); });
   })();
 
+  // Formulário "Pedir credenciais": fechado por defeito, abre no botão ou ao chegar por #pedir-credenciais
+  (function () {
+    var caixa = document.getElementById("pedir-credenciais");
+    var botao = caixa && caixa.querySelector(".pedido-conta__abrir");
+    if (!botao) return;
+    var corpo = document.getElementById("pedido-conta-corpo");
+    var texto = botao.querySelector(".pedido-conta__abrir-texto");
+    function mostrar(abrir, focar) {
+      corpo.hidden = !abrir;
+      caixa.classList.toggle("aberto", abrir);
+      botao.setAttribute("aria-expanded", abrir ? "true" : "false");
+      texto.textContent = abrir ? "Fechar formulário" : "Pedir credenciais";
+      if (abrir && focar) setTimeout(function () { document.getElementById("pc-entidade").focus({ preventScroll: true }); }, 50);
+    }
+    botao.addEventListener("click", function () { mostrar(corpo.hidden, true); });
+    function pelaAncora() {
+      if (location.hash === "#pedir-credenciais") {
+        mostrar(true, false);
+        caixa.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    document.querySelectorAll('a[href="#pedir-credenciais"]').forEach(function (a) {
+      a.addEventListener("click", function () { setTimeout(pelaAncora, 0); });
+    });
+    window.addEventListener("hashchange", pelaAncora);
+    if (location.hash === "#pedir-credenciais") pelaAncora();
+  })();
+
   // Painel lateral de login
   (function () {
     var painel = document.getElementById("painel-login");
