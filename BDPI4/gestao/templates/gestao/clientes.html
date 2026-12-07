@@ -6,6 +6,12 @@
   <div><h1>Clientes</h1><p>Clínicas e entidades que fazem encomendas.</p></div>
   <a class="btn" href="{% url 'gestao:cliente_novo' %}">+ Novo cliente</a>
 </div>
+{% if pendentes %}
+<div class="aviso-pendentes" role="status">
+  <strong>{{ pendentes }} pedido{{ pendentes|pluralize }} de conta por aprovar.</strong>
+  Pedidos feitos na webpage: confirme os dados (NIF, contactos) e aprove ou rejeite.
+</div>
+{% endif %}
 <form class="filtros" method="get">
   {% if letra %}<input type="hidden" name="letra" value="{{ letra }}">{% endif %}
   <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Pesquisar nome ou NIF" aria-label="Pesquisar">
@@ -28,11 +34,18 @@
     <td><a href="{% url 'gestao:cliente_editar' c.id_cliente %}">{{ c.nome }}</a>{% if c.generico %} <span class="etiqueta ouro">Genérico</span>{% endif %}</td>
     <td class="mono">{{ c.nif }}</td>
     <td>{{ c.tipo_entidade|default:"—" }}</td>
-    <td>{{ c.email }}<br><span class="soft small">{{ c.telefone|default:"" }}</span></td>
+    <td>{{ c.email }}<br><span class="soft small">{% if c.pendente_aprovacao %}{{ c.responsavel }} · {% endif %}{{ c.telefone|default:"" }}</span></td>
     <td class="mono">{{ c.encomendas }}</td>
-    <td>{% if c.ativo %}<span class="etiqueta ouro">Ativo</span>{% else %}<span class="etiqueta">Inativo</span>{% endif %}</td>
+    <td>{% if c.pendente_aprovacao %}<span class="etiqueta pendente">Por aprovar</span><br><span class="soft small mono">{{ c.data_pedido|date:"d/m/Y H:i" }}</span>{% elif c.ativo %}<span class="etiqueta ouro">Ativo</span>{% else %}<span class="etiqueta">Inativo</span>{% endif %}</td>
     <td class="acoes">
-      {% if c.generico %}<span class="soft small">Sem conta · sempre ativo</span>{% else %}
+      {% if c.pendente_aprovacao %}
+      <form class="inline" method="post" action="{% url 'gestao:aprovar_cliente' c.id_cliente %}">{% csrf_token %}
+        <button class="btn pequeno" type="submit">Aprovar</button>
+      </form>
+      <form class="inline" method="post" action="{% url 'gestao:rejeitar_cliente' c.id_cliente %}">{% csrf_token %}
+        <button class="btn secundario pequeno" type="submit" data-confirmar="Rejeitar e apagar o pedido de {{ c.nome }}?">Rejeitar</button>
+      </form>
+      {% elif c.generico %}<span class="soft small">Sem conta · sempre ativo</span>{% else %}
       <form class="inline" method="post" action="{% url 'gestao:ativar_cliente' c.id_cliente %}">{% csrf_token %}
         <button class="btn secundario pequeno" type="submit">{% if c.ativo %}Desativar{% else %}Ativar{% endif %}</button>
       </form>{% endif %}

@@ -1,0 +1,56 @@
+{% extends "webpage/base_site.html" %}
+{% block titulo %}Recuperar palavra-passe — LAB Catarina Domingos{% endblock %}
+
+{% block conteudo %}
+<main class="pagina-acesso">
+  <div class="pagina-acesso__cartao">
+    <a class="login__back" href="{% url 'webpage:inicio' %}">← Voltar ao site</a>
+
+    {% if concluido %}
+      <p class="eyebrow">Palavra-passe alterada</p>
+      <h1 class="title">Tudo<br>pronto</h1>
+      <p class="pagina-acesso__texto">A nova palavra-passe já está ativa. Já pode entrar na área reservada e na app.</p>
+      <a class="btn" href="{% url 'webpage:area_reservada' %}"><span>Entrar</span><span class="btn__arrow">↗</span></a>
+
+    {% elif invalido %}
+      <p class="eyebrow">Link inválido</p>
+      <h1 class="title">Link<br>expirado</h1>
+      <p class="pagina-acesso__texto">Este link já foi usado, expirou (é válido durante 1 hora) ou não está completo.
+        Peça um novo para repor a palavra-passe.</p>
+      <a class="btn" href="{% url 'webpage:recuperar' %}"><span>Pedir novo link</span><span class="btn__arrow">↗</span></a>
+
+    {% elif nova %}
+      <p class="eyebrow">{{ pedido.email }}</p>
+      <h1 class="title">Nova<br>palavra-passe</h1>
+      <form class="form" method="post">
+        {% csrf_token %}
+        <div class="field"><label for="password">Nova palavra-passe</label>
+          <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" autofocus></div>
+        <div class="field"><label for="password2">Confirmar</label>
+          <input id="password2" name="password2" type="password" required minlength="8" autocomplete="new-password"></div>
+        <p class="pagina-acesso__ajuda">Mínimo 8 caracteres, com letras e números.</p>
+        {% for e in erros %}<p class="acesso__erro" role="alert">{{ e }}</p>{% endfor %}
+        <button class="btn" type="submit"><span>Guardar</span><span class="btn__arrow">↗</span></button>
+      </form>
+
+    {% elif enviado %}
+      <p class="eyebrow">Verifique o e-mail</p>
+      <h1 class="title">E-mail<br>enviado</h1>
+      <p class="pagina-acesso__texto">Se existir uma conta ativa com esse e-mail, enviámos um link para escolher uma nova
+        palavra-passe (e um código de 6 dígitos, para a app). São válidos durante 1 hora.</p>
+      <p class="pagina-acesso__ajuda">Não chegou? Veja a pasta de spam ou <a class="link" href="{% url 'webpage:recuperar' %}">tente de novo</a>.</p>
+
+    {% else %}
+      <p class="eyebrow">Área reservada</p>
+      <h1 class="title">Recuperar<br>palavra-passe</h1>
+      <p class="pagina-acesso__texto">Indique o e-mail da sua conta. Enviamos um link para escolher uma nova palavra-passe.</p>
+      <form class="form" method="post">
+        {% csrf_token %}
+        <div class="field"><label for="email">E-mail</label>
+          <input id="email" name="email" type="email" placeholder="nome@clinica.pt" autocomplete="email" required autofocus></div>
+        <button class="btn" type="submit"><span>Enviar link</span><span class="btn__arrow">↗</span></button>
+      </form>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

@@ -1724,3 +1724,73 @@ main { overflow-x: clip; }
 /* App: a coluna de texto encolhe com o ecrã */
 .app-copy { grid-template-columns: minmax(0, 1fr); }
 .app-copy > * { min-width: 0; }
+
+/* =========================================================
+   PEDIR CREDENCIAIS (na secção Contactos, sobre o amarelo)
+   ========================================================= */
+.pedido-conta {
+  grid-column: 2; position: relative; margin-top: 110px; padding-top: 48px;
+  border-top: 2px solid var(--ink);
+  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px;
+}
+.pedido-conta__intro h3 {
+  font-family: "Barlow Condensed", sans-serif; font-size: clamp(38px, 4vw, 60px); font-weight: 500;
+  letter-spacing: -0.03em; line-height: 0.95; margin-top: 28px; text-transform: uppercase;
+}
+.pedido-conta__intro > p:last-child { font-size: 13px; line-height: 1.75; margin-top: 22px; max-width: 420px; }
+.pedido-conta__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; align-content: start; }
+.pc-largo { grid-column: 1 / -1; }
+.pc-campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pc-campo label { font-size: 9px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+.pc-campo input, .pc-campo select {
+  background: transparent; border: 0; border-bottom: 1px solid rgba(7, 7, 6, 0.45); border-radius: 0;
+  color: var(--ink); font: 400 15px "DM Sans", sans-serif; padding: 8px 0; outline: none; width: 100%;
+}
+.pc-campo select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.pc-campo input:focus, .pc-campo select:focus { border-bottom: 2px solid var(--ink); padding-bottom: 7px; }
+.pc-campo small { font-size: 11px; opacity: 0.75; }
+.pc-consentimento { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.5; cursor: pointer; }
+.pc-consentimento input { accent-color: var(--ink); margin-top: 3px; width: 15px; height: 15px; flex: none; }
+.pc-enviar {
+  background: var(--ink); color: var(--paper); display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.16em; padding: 18px 20px; text-transform: uppercase;
+  transition: background 0.2s;
+}
+.pc-enviar:hover { background: #2a2a26; }
+.pc-enviar span:last-child { color: var(--yellow); font-size: 14px; }
+.pedido-conta__erros, .pedido-conta__ok { grid-column: 1 / -1; padding: 14px 16px; font-size: 13px; line-height: 1.6; }
+.pedido-conta__erros { background: rgba(7, 7, 6, 0.9); color: #f1c4b9; border-left: 3px solid #d0573f; }
+.pedido-conta__ok { background: rgba(7, 7, 6, 0.9); color: var(--paper); border-left: 3px solid var(--paper); align-self: start; }
+.pedido-conta__ok strong { color: var(--yellow); font-weight: 500; }
+.campo-site { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+@media (max-width: 900px) {
+  .pedido-conta { grid-column: 1; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 85px; }
+}
+@media (max-width: 620px) {
+  .pedido-conta__form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* =========================================================
+   RECUPERAR PALAVRA-PASSE (página própria, estilo do painel de login)
+   ========================================================= */
+.pagina-acesso {
+  min-height: 100vh; display: grid; place-items: center; padding: 40px 20px;
+  background: radial-gradient(circle at 80% 15%, rgba(201, 165, 63, 0.12), transparent 50%), var(--ink);
+  color: var(--text);
+}
+.pagina-acesso__cartao {
+  width: min(460px, 100%); background: var(--panel); border: 1px solid var(--line-light);
+  padding: clamp(28px, 5vw, 48px);
+}
+.pagina-acesso .title { font-family: "Barlow Condensed", sans-serif; font-weight: 500; font-size: clamp(2.5rem, 7vw, 3.5rem); margin: 22px 0 18px; }
+.pagina-acesso .eyebrow { margin-bottom: 0; }
+.pagina-acesso__texto { color: #b9b39f; font-size: 14px; line-height: 1.7; margin-bottom: 26px; }
+.pagina-acesso__ajuda { color: var(--muted); font-size: 12.5px; line-height: 1.6; margin-top: 4px; }
+.pagina-acesso .btn { width: 100%; }
+.pagina-acesso .login__back {
+  display: inline-block; margin-bottom: 2rem; color: var(--muted); font-size: 0.7rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+}
+.pagina-acesso .login__back:hover { color: var(--gold); }

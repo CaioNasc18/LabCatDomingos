@@ -5,7 +5,9 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from core.auth import hash_password, requer_funcionalidade
-from core.db import DatabaseError, como_utilizador, execute, mensagem_erro, query, query_one
+from core.email import enviar_email, html_simples
+from core.db import DatabaseError, chamar, como_utilizador, execute, mensagem_erro, query, query_one
+from django.utils.html import escape
 
 
 def _erro_unico(exc):
@@ -35,19 +37,22 @@ def clientes(request):
     letra = (request.GET.get("letra") or "").strip().upper()[:1] or None
     inicial = "translate(upper(left(c.nome, 1)), 'ÁÀÂÃÉÈÊÍÌÓÒÔÕÚÙÇ', 'AAAAEEEIIOOOOUUC')"
     linhas = query(
-        f"""SELECT c.id_cliente, c.nome, c.nif, c.tipo_entidade, c.generico, u.email, u.telefone,
+        f"""SELECT c.id_cliente, c.nome, c.nif, c.tipo_entidade, c.generico, c.pendente_aprovacao, c.data_pedido,
+                  u.nome AS responsavel, u.email, u.telefone,
                   (c.ativo AND (u.ativo OR c.generico)) AS ativo,
                   (SELECT COUNT(*) FROM encomenda e WHERE e.id_cliente = c.id_cliente) AS encomendas
            FROM cliente c JOIN utilizador u ON u.id_utilizador = c.id_utilizador
            WHERE (%s::TEXT IS NULL OR c.nome ILIKE '%%' || %s || '%%' OR c.nif ILIKE '%%' || %s || '%%')
              AND (%s::TEXT IS NULL OR {inicial} = %s)
-           ORDER BY c.generico DESC, c.nome""",
+           ORDER BY c.pendente_aprovacao DESC, c.generico DESC, c.nome""",
         [q, q, q, letra, letra],
     )
     # Letras com clientes (as outras aparecem desativadas no filtro)
     com_clientes = {l["l"] for l in query(f"SELECT DISTINCT {inicial} AS l FROM cliente c WHERE NOT c.generico")}
     letras = [(chr(c), chr(c) in com_clientes) for c in range(ord("A"), ord("Z") + 1)]
-    return render(request, "gestao/clientes.html", {"linhas": linhas, "letras": letras, "letra": letra})
+    pendentes = sum(1 for l in linhas if l["pendente_aprovacao"])
+    return render(request, "gestao/clientes.html",
+                  {"linhas": linhas, "letras": letras, "letra": letra, "pendentes": pendentes})
 
 
 @requer_funcionalidade("Gestão de clientes")
@@ -101,11 +106,56 @@ def ativar_cliente(request, id_cliente):
     if query_one("SELECT 1 FROM cliente WHERE id_cliente = %s AND generico", [id_cliente]):
         messages.error(request, "O cliente genérico não pode ser desativado.")
         return redirect("gestao:clientes")
+    if query_one("SELECT 1 FROM cliente WHERE id_cliente = %s AND pendente_aprovacao", [id_cliente]):
+        messages.error(request, "Este pedido de conta tem de ser aprovado ou rejeitado.")
+        return redirect("gestao:clientes")
     with como_utilizador(request.session["id_utilizador"]):
         execute("UPDATE cliente SET ativo = NOT ativo WHERE id_cliente = %s", [id_cliente])
         execute("""UPDATE utilizador u SET ativo = c.ativo FROM cliente c
                    WHERE c.id_cliente = %s AND u.id_utilizador = c.id_utilizador""", [id_cliente])
     messages.success(request, "Estado do cliente alterado.")
+    return redirect("gestao:clientes")
+
+
+@require_POST
+@requer_funcionalidade("Gestão de clientes")
+def aprovar_cliente(request, id_cliente):
+    """Pedido de credenciais feito na webpage: ativa a conta e avisa o cliente por e-mail."""
+    c = query_one("""SELECT c.nome, u.nome AS responsavel, u.email FROM cliente c
+                     JOIN utilizador u ON u.id_utilizador = c.id_utilizador WHERE c.id_cliente = %s""", [id_cliente])
+    try:
+        with como_utilizador(request.session["id_utilizador"]):
+            chamar("sp_aprovar_conta", id_cliente)
+    except DatabaseError as exc:
+        messages.error(request, mensagem_erro(exc))
+        return redirect("gestao:clientes")
+    entrar = request.build_absolute_uri("/area-reservada/")
+    enviar_email(
+        c["email"], "A sua conta foi aprovada — LAB Catarina Domingos",
+        f"Olá {c['responsavel']},\n\nA conta de {c['nome']} foi aprovada. Já pode entrar na área reservada:\n{entrar}\n"
+        "Use o e-mail e a palavra-passe que escolheu no pedido. Também pode usar a app.",
+        html_simples("Conta aprovada",
+                     [f"Olá {escape(c['responsavel'])},",
+                      f"A conta de <strong>{escape(c['nome'])}</strong> foi aprovada.",
+                      "Use o e-mail e a palavra-passe que escolheu no pedido. Também pode usar a app."],
+                     botao=("Entrar na área reservada", entrar)),
+        nome=c["responsavel"])
+    messages.success(request, f"Conta de {c['nome']} aprovada. O cliente foi avisado por e-mail.")
+    return redirect("gestao:clientes")
+
+
+@require_POST
+@requer_funcionalidade("Gestão de clientes")
+def rejeitar_cliente(request, id_cliente):
+    """Apaga um pedido de credenciais que não vai ser aceite."""
+    c = query_one("SELECT nome FROM cliente WHERE id_cliente = %s", [id_cliente])
+    try:
+        with como_utilizador(request.session["id_utilizador"]):
+            chamar("sp_rejeitar_conta", id_cliente)
+    except DatabaseError as exc:
+        messages.error(request, mensagem_erro(exc))
+        return redirect("gestao:clientes")
+    messages.success(request, f"Pedido de {c['nome'] if c else 'conta'} rejeitado e apagado.")
     return redirect("gestao:clientes")
 
 

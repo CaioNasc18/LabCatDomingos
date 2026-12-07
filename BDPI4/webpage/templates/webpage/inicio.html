@@ -64,7 +64,7 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && painel.classList.contains("acesso--aberto")) fechar();
     });
-    painel.querySelector('a[href="#contactos"]').addEventListener("click", fechar);
+    painel.querySelector('a[href="#pedir-credenciais"]').addEventListener("click", fechar);
 
     // Aberto pelo servidor (/area-reservada/ ou login errado)
     if (painel.classList.contains("acesso--aberto")) {

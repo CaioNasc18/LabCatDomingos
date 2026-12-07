@@ -216,6 +216,12 @@ td.acoes { text-align: right; white-space: nowrap; }
 .prazo-proximo { color: var(--st-em-espera); font-weight: 600; }
 .etiqueta { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11.5px; border: 1px solid var(--line-strong); color: var(--soft); }
 .etiqueta.ouro { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+.etiqueta.pendente { color: var(--st-em-espera); border-color: color-mix(in srgb, var(--st-em-espera) 50%, transparent); }
+.aviso-pendentes {
+  margin: -4px 0 16px; padding: 12px 14px; border-radius: var(--radius); font-size: 13px;
+  border: 1px solid color-mix(in srgb, var(--st-em-espera) 45%, transparent);
+  background: color-mix(in srgb, var(--st-em-espera) 10%, transparent);
+}
 
 /* ---------- Formulários ---------- */
 label { display: block; font-size: 12.5px; color: var(--soft); margin-bottom: 4px; }

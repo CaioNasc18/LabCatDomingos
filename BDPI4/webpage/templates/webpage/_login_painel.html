@@ -29,7 +29,7 @@
           <input type="checkbox" name="lembrar" value="1">
           <span>Lembrar-me</span>
         </label>
-        <a class="link" href="#">Esqueceu a palavra-passe?</a>
+        <a class="link" href="{% url 'webpage:recuperar' %}">Esqueceu a palavra-passe?</a>
       </div>
 
       {% if erro %}<p class="acesso__erro" role="alert">{{ erro }}</p>{% endif %}
@@ -42,7 +42,7 @@
 
     <p class="signup">
       Ainda não tem acesso?
-      <a class="link link--light" href="#contactos">Pedir credenciais</a>
+      <a class="link link--light" href="#pedir-credenciais">Pedir credenciais</a>
     </p>
   </div>
 </aside>

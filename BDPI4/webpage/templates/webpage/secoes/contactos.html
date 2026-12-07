@@ -27,4 +27,60 @@
       <a href="{{ contactos.instagram }}" aria-label="Instagram do LABO" target="_blank" rel="noopener">Instagram ↗</a>
     </div>
   </div>
+
+  <div class="pedido-conta" id="pedir-credenciais">
+    <div class="pedido-conta__intro">
+      <p class="eyebrow">Pedir credenciais</p>
+      <h3>Ainda não tem acesso?</h3>
+      <p>Peça uma conta para enviar casos e acompanhar os trabalhos na área reservada e na app.
+         O laboratório confirma os dados e envia-lhe um e-mail quando a conta estiver aprovada.</p>
+    </div>
+
+    {% if pedido.enviado %}
+    <div class="pedido-conta__ok" role="status">
+      <strong>Pedido enviado.</strong>
+      Vamos confirmar os dados e enviaremos um e-mail quando a conta estiver aprovada.
+    </div>
+    {% else %}
+    <form class="pedido-conta__form" method="post" action="{% url 'webpage:pedir_credenciais' %}#pedir-credenciais" novalidate>
+      {% csrf_token %}
+      {% if pedido.erros %}
+      <div class="pedido-conta__erros" role="alert">
+        {% for e in pedido.erros %}<p>{{ e }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="campo-site" aria-hidden="true">
+        <label for="site_web">Não preencher</label>
+        <input id="site_web" name="site_web" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="pc-campo pc-largo"><label for="pc-entidade">Clínica / entidade *</label>
+        <input id="pc-entidade" name="entidade" value="{{ pedido.dados.entidade }}" required autocomplete="organization"></div>
+      <div class="pc-campo"><label for="pc-nif">NIF *</label>
+        <input id="pc-nif" name="nif" value="{{ pedido.dados.nif }}" required inputmode="numeric" maxlength="11" pattern="[0-9 ]{9,11}"></div>
+      <div class="pc-campo"><label for="pc-tipo">Tipo de entidade</label>
+        <select id="pc-tipo" name="tipo_entidade">
+          <option value="">—</option>
+          {% for t in tipos_entidade %}<option{% if pedido.dados.tipo_entidade == t %} selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select></div>
+      <div class="pc-campo pc-largo"><label for="pc-morada">Morada</label>
+        <input id="pc-morada" name="morada" value="{{ pedido.dados.morada }}" autocomplete="street-address"></div>
+      <div class="pc-campo"><label for="pc-responsavel">Nome do responsável *</label>
+        <input id="pc-responsavel" name="responsavel" value="{{ pedido.dados.responsavel }}" required autocomplete="name"></div>
+      <div class="pc-campo"><label for="pc-telefone">Telefone *</label>
+        <input id="pc-telefone" name="telefone" type="tel" value="{{ pedido.dados.telefone }}" required autocomplete="tel"></div>
+      <div class="pc-campo pc-largo"><label for="pc-email">E-mail (será o seu login) *</label>
+        <input id="pc-email" name="email" type="email" value="{{ pedido.dados.email }}" required autocomplete="email"></div>
+      <div class="pc-campo"><label for="pc-password">Palavra-passe *</label>
+        <input id="pc-password" name="password" type="password" required minlength="8" autocomplete="new-password">
+        <small>Mínimo 8 caracteres, com letras e números.</small></div>
+      <div class="pc-campo"><label for="pc-password2">Confirmar palavra-passe *</label>
+        <input id="pc-password2" name="password2" type="password" required minlength="8" autocomplete="new-password"></div>
+      <label class="pc-consentimento pc-largo">
+        <input type="checkbox" name="consentimento" value="1" required>
+        <span>Aceito que o laboratório use estes dados para analisar o pedido e gerir a minha conta.</span>
+      </label>
+      <button class="pc-enviar pc-largo" type="submit"><span>Enviar pedido</span><span aria-hidden="true">↗</span></button>
+    </form>
+    {% endif %}
+  </div>
 </section>

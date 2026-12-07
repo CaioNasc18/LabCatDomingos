@@ -136,3 +136,15 @@ CSRF_TRUSTED_ORIGINS = [
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+# ---------------------------------------------------------------------
+# E-mail (recuperação da palavra-passe, pedidos de conta)
+# O Render grátis bloqueia SMTP, por isso o envio é feito pela API HTTPS
+# do Brevo (plano grátis: 300 e-mails/dia). Sem BREVO_API_KEY, os e-mails
+# são só escritos no terminal (bom para testar no computador).
+# ---------------------------------------------------------------------
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+EMAIL_REMETENTE = os.environ.get("EMAIL_REMETENTE", "admin@labcatdomingos.pt")
+EMAIL_NOME_REMETENTE = os.environ.get("EMAIL_NOME_REMETENTE", "LAB Catarina Domingos")
+# Endereço público do site, usado nos links dos e-mails enviados pela API
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
