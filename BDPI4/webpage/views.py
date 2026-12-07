@@ -33,10 +33,20 @@ SERVICOS = [
      "tags": ["ALINHADORES", "CONTENÇÕES", "DISPOSITIVOS"]},
 ]
 
+# Contactos da secção "Contactos" (iguais aos do protótipo no Figma Make — trocar pelos reais)
+CONTACTOS = {
+    "email": "hello@labo.pt",
+    "telefone": "+351 220 000 000",
+    "telefone_link": "+351220000000",
+    "morada": ["Rua do Campo Alegre, 1021", "4150—180 Porto, Portugal"],
+    "linkedin": "#",
+    "instagram": "#",
+}
+
 
 def _pagina(request, login_aberto=False, erro=None, email=""):
     return render(request, "webpage/inicio.html", {
-        "metricas": METRICAS, "tecnologias": TECNOLOGIAS, "servicos": SERVICOS,
+        "metricas": METRICAS, "tecnologias": TECNOLOGIAS, "servicos": SERVICOS, "contactos": CONTACTOS,
         "login_aberto": login_aberto, "erro": erro, "email": email,
     })
 

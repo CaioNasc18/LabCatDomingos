@@ -341,26 +341,6 @@ body {
   line-height: 1.6;
 }
 
-/* ----- Contacto ----- */
-.contact {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 2rem;
-  margin-top: 3rem;
-}
-
-.contact__label {
-  margin-bottom: 0.5rem;
-  color: var(--muted);
-  font-size: 0.65rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.contact__value {
-  font-size: 1.1rem;
-  font-weight: 700;
-}
 
 /* ----- Footer ----- */
 .site-footer {
@@ -1415,3 +1395,332 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .acesso, .acesso--aberto { transition: none; }
 }
+
+/* =========================================================
+   APP (LABO Connect) — igual ao protótipo do Figma Make
+   ========================================================= */
+.app-promo {
+  background: var(--ink);
+  color: var(--paper);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 880px;
+  overflow: hidden;
+}
+
+.app-copy {
+  align-content: center;
+  display: grid;
+  padding: 100px 7vw;
+}
+
+.app-label {
+  display: flex;
+  font-size: 9px;
+  font-weight: 500;
+  justify-content: space-between;
+  letter-spacing: 0.16em;
+  margin-bottom: 13vh;
+  text-transform: uppercase;
+}
+
+.app-label span {
+  color: #85857f;
+}
+
+.app-copy h2 {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: clamp(60px, 7vw, 105px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  margin-top: 45px;
+  max-width: 720px;
+  text-transform: uppercase;
+}
+
+.app-description {
+  color: #afaea7;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-top: 42px;
+  max-width: 560px;
+}
+
+.app-benefits {
+  border-top: 1px solid var(--line-light);
+  margin-top: 50px;
+}
+
+.app-benefits li {
+  border-bottom: 1px solid var(--line-light);
+  display: grid;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 16px;
+  gap: 22px;
+  grid-template-columns: 32px 1fr;
+  letter-spacing: 0.03em;
+  padding: 16px 0;
+  text-transform: uppercase;
+}
+
+.app-benefits li span {
+  color: #777872;
+  font-size: 10px;
+  padding-top: 4px;
+}
+
+.app-stores {
+  display: flex;
+  gap: 10px;
+  margin-top: 35px;
+}
+
+.app-stores button {
+  border: 1px solid rgba(242, 240, 232, 0.35);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.2;
+  min-width: 155px;
+  padding: 12px 18px;
+  text-align: left;
+}
+
+.app-stores small {
+  color: #8f8f89;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+}
+
+.phone-stage {
+  align-items: center;
+  background: var(--yellow);
+  display: flex;
+  justify-content: center;
+  min-height: 880px;
+  overflow: hidden;
+  position: relative;
+}
+
+.phone-orbit {
+  border: 1px solid rgba(7, 7, 6, 0.2);
+  border-radius: 50%;
+  position: absolute;
+}
+
+.phone-orbit--one {
+  height: 690px;
+  width: 690px;
+}
+
+.phone-orbit--two {
+  height: 480px;
+  width: 480px;
+}
+
+.phone {
+  background: #050505;
+  border: 2px solid #292925;
+  border-radius: 48px;
+  box-shadow: 0 40px 90px rgba(7, 7, 6, 0.35);
+  height: 690px;
+  padding: 9px;
+  position: relative;
+  transform: rotate(4deg);
+  width: 335px;
+  z-index: 2;
+}
+
+.phone-speaker {
+  background: #050505;
+  border-radius: 0 0 16px 16px;
+  height: 25px;
+  left: 50%;
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  width: 92px;
+  z-index: 3;
+}
+
+.phone-screen {
+  background: #0e0f0d;
+  border-radius: 39px;
+  height: 100%;
+  overflow: hidden;
+  padding: 32px 20px 22px;
+}
+
+.phone-top {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.phone-top > span {
+  color: #777872;
+  font-size: 8px;
+}
+
+.phone-greeting {
+  color: #8e8e88;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  margin-top: 43px;
+  text-transform: uppercase;
+}
+
+.phone-screen h3 {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1;
+  margin-top: 5px;
+  text-transform: uppercase;
+}
+
+.phone-progress {
+  background: var(--yellow);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  margin-top: 25px;
+  padding: 18px 15px;
+}
+
+.phone-progress div {
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-progress div:last-child {
+  padding-left: 15px;
+}
+
+.phone-progress strong {
+  font: 34px/1 "Barlow Condensed", sans-serif;
+}
+
+.phone-progress span {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  margin-top: 5px;
+  text-transform: uppercase;
+}
+
+.phone-progress > i {
+  background: rgba(7, 7, 6, 0.25);
+  height: 100%;
+}
+
+.phone-case {
+  border: 1px solid var(--line-light);
+  margin-top: 13px;
+  padding: 15px;
+  position: relative;
+}
+
+.phone-case > span,
+.phone-case > small {
+  color: #85857f;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.phone-case > small {
+  color: var(--yellow);
+  float: right;
+}
+
+.phone-case h4 {
+  font: 20px "Barlow Condensed", sans-serif;
+  margin-top: 24px;
+  text-transform: uppercase;
+}
+
+.phone-case > div {
+  background: #33332f;
+  height: 3px;
+  margin-top: 15px;
+}
+
+.phone-case > div i {
+  background: var(--yellow);
+  display: block;
+  height: 100%;
+  width: 68%;
+}
+
+.phone-case > p {
+  color: #85857f;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  margin-top: 9px;
+}
+
+.phone-case--muted {
+  opacity: 0.64;
+}
+
+.phone-screen > .phone-botao {
+  background: var(--paper);
+  bottom: 22px;
+  color: var(--ink);
+  font-size: 9px;
+  font-weight: 500;
+  left: 20px;
+  letter-spacing: 0.12em;
+  padding: 14px;
+  position: absolute;
+  text-transform: uppercase;
+  width: calc(100% - 40px);
+}
+.phone-botao { display: block; text-align: center; }
+.app-stores button:disabled { cursor: default; opacity: 1; }
+.contact-details a:hover, .contact-main > a:hover { opacity: 0.7; }
+
+@media (max-width: 900px) {
+  .app-promo { grid-template-columns: 1fr; }
+  .app-copy { min-height: 760px; padding: 85px 24px; }
+  .app-label { margin-bottom: 100px; }
+  .phone-stage { min-height: 820px; }
+}
+
+@media (max-width: 620px) {
+  .app-copy h2 { font-size: 18vw; }
+  .app-stores { flex-direction: column; }
+  .app-stores button { width: 100%; }
+  .phone-stage { min-height: 700px; }
+  .phone { height: 610px; transform: rotate(2deg) scale(0.88); }
+  .phone-orbit--one { height: 520px; width: 520px; }
+  .phone-orbit--two { height: 380px; width: 380px; }
+}
+
+/* =========================================================
+   Ecrãs estreitos: nada pode alargar a página
+   (colunas de grelha a encolher, títulos grandes a quebrar)
+   ========================================================= */
+.section { grid-template-columns: minmax(150px, 17vw) minmax(0, 1fr); }
+.section > *, .app-promo > *, .services-content > *, .technology-content > * { min-width: 0; }
+.service-card > div { min-width: 0; }
+h1, h2, h3, blockquote { overflow-wrap: break-word; }
+main { overflow-x: clip; }
+
+@media (max-width: 900px) {
+  .section { grid-template-columns: minmax(0, 1fr); }
+  .app-promo { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Contactos: texto escuro sobre o amarelo (como nas métricas; o branco tinha contraste ~2:1) */
+.contact { color: var(--ink); }
+.contact .section-label span { color: rgba(7, 7, 6, 0.55); }
+.contact .eyebrow { border-left-color: var(--ink); }
+
+/* App: a coluna de texto encolhe com o ecrã */
+.app-copy { grid-template-columns: minmax(0, 1fr); }
+.app-copy > * { min-width: 0; }

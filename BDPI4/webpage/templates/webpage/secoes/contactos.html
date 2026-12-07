@@ -1,0 +1,30 @@
+<section class="contact section" id="contactos">
+  <div class="contact-grid" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="section-label">
+    <span>05</span>
+    <p>Contactos</p>
+  </div>
+  <div class="contact-main">
+    <p class="eyebrow">Exclusivo para profissionais</p>
+    <h2>Tem um caso?</h2>
+    <a href="mailto:{{ contactos.email }}">{{ contactos.email }} <span>↗</span></a>
+  </div>
+  <div class="contact-details">
+    <div>
+      <small>Visite-nos</small>
+      <address>{% for linha in contactos.morada %}{{ linha }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</address>
+    </div>
+    <div>
+      <small>Fale connosco</small>
+      <a href="tel:{{ contactos.telefone_link }}">{{ contactos.telefone }}</a>
+      <a href="mailto:{{ contactos.email }}">{{ contactos.email }}</a>
+    </div>
+    <div>
+      <small>Acompanhe</small>
+      <a href="{{ contactos.linkedin }}" aria-label="LinkedIn do LABO" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="{{ contactos.instagram }}" aria-label="Instagram do LABO" target="_blank" rel="noopener">Instagram ↗</a>
+    </div>
+  </div>
+</section>
