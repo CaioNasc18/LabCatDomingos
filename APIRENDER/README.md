@@ -1,7 +1,7 @@
 # API — Laboratório Catarina Domingos (PI IV)
 
 Node.js + Express, ligada ao PostgreSQL do Neon. Para pôr no Render.
-Usa as tabelas, procedimentos, triggers e vistas dos scripts `01` a `05`,
+Usa as tabelas, procedimentos, triggers e vistas dos scripts `01` a `07`,
 por isso as regras de negócio ficam na base de dados, iguais às do backoffice.
 
 As rotas estão em [API.md](API.md). Para testar, importar `postman_colecao.json` no Postman.
@@ -14,20 +14,26 @@ src/
   bd.js             ligação ao Neon (DATABASE_URL), transações
   autenticacao.js   JWT + permissões (perfil_funcionalidade)
   passwords.js      verificação de password_hash (Django, bcrypt ou salt:hash)
+  email.js          envio de e-mails pela API do Brevo
   rotas/
     sessao.js       POST /login/, DELETE /logout/
     sync.js         GET /sync/
     encomendas.js   POST /encomendas/
     trabalhos.js    assumir, concluir etapa, estado, notas, notificações
     ficheiros.js    POST /ficheiros/ (multipart) e GET /ficheiros/:id (Aula 11)
+    recuperacao.js  POST /recuperar-password/, /recuperar-password/confirmar/ e /alterar-password/
 scripts/
   dados_teste.js    utilizadores de teste + 1 encomenda aceite
 ```
 
-## Ficheiros (Aula 11): antes do primeiro deploy
+## Antes do primeiro deploy
 
-Corram uma vez no Neon (SQL Editor) o script `sql/06_ficheiros_conteudo.sql`, depois do `05`.
-Cria a tabela onde fica o conteúdo dos ficheiros enviados pela app. Sem ela, o envio de ficheiros dá erro.
+Na base de dados do Neon têm de estar corridos:
+
+- os scripts `01` a `07` do grupo (o `07` cria `recuperacao_password` e `vw_recuperacoes_ativas`,
+  usadas na recuperação da password);
+- uma vez, o script desta pasta `sql/api_ficheiros_conteudo.sql` (Aula 11). Cria a tabela onde fica
+  o conteúdo dos ficheiros enviados pela app. Sem ela, o envio de ficheiros dá erro.
 
 ## 1. Correr no computador
 
@@ -55,6 +61,8 @@ Usem um branch de desenvolvimento (`dev`) para os testes, não o de produção.
    - `DATABASE_URL`, com a connection string do Neon (branch de produção)
    - `JWT_SEGREDO`, com um texto longo e aleatório
    - `JWT_VALIDADE` (opcional), por omissão `7d`
+   - `BREVO_API_KEY` e `EMAIL_REMETENTE`, para enviar o código de recuperação da password (ver API.md)
+   - `SITE_URL`, o endereço do backoffice (ex.: `https://labcatdomingos.onrender.com`), usado no link do e-mail
 4. Depois do deploy, abrir `https://<nome>.onrender.com/`. Deve aparecer `{"estado":"ok","bd":"ok"}`.
 5. Na app Flutter, pôr esse endereço em `urlRender`, no ficheiro `lib/servicos/servidor.dart`.
 
@@ -84,7 +92,7 @@ O `npm run dados-teste` cria estes utilizadores, todos com a password `password1
 
 ## O que fica para depois
 
-- **Armazenamento S3 (Cloudflare R2):** por agora, o conteúdo dos ficheiros fica no Neon, na tabela `ficheiro_conteudo` (script `sql/06_ficheiros_conteudo.sql`), com um limite de 15 MB por ficheiro. Com o S3 só muda o sítio onde os bytes ficam; as rotas mantêm-se.
+- **Armazenamento S3 (Cloudflare R2):** por agora, o conteúdo dos ficheiros fica no Neon, na tabela `ficheiro_conteudo` (script `sql/api_ficheiros_conteudo.sql`), com um limite de 15 MB por ficheiro. Com o S3 só muda o sítio onde os bytes ficam; as rotas mantêm-se.
 - **Notificações push (Firebase):** as notificações já são criadas pelos triggers e vão no `/sync/`. Falta o envio push.
 - **Logout:** os tokens terminados ficam guardados na memória do servidor. Quando o Render reinicia, um token antigo volta a valer até expirar (7 dias). Para ser permanente, é preciso uma tabela na BD.
 - **Swagger/OpenAPI:** o contrato está em API.md e pode passar para `openapi.yaml`.

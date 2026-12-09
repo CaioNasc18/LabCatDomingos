@@ -2,7 +2,7 @@
 
 Base: `https://<nome>.onrender.com` (ou `http://localhost:3000`)
 
-Corpo e respostas em JSON. Todas as rotas, exceto `/` e `/login/`, precisam do cabeçalho
+Corpo e respostas em JSON. Todas as rotas, exceto `/`, `/login/` e `/recuperar-password/…`, precisam do cabeçalho
 `Authorization: Bearer <token>`.
 
 Erros: `{"erro": "mensagem"}`, com estes códigos:
@@ -27,6 +27,9 @@ As permissões vêm da tabela `perfil_funcionalidade` (funcionalidades "Mobile")
 | POST | `/notificacoes/lidas` | com sessão | — |
 | POST | `/ficheiros/` | cliente (nos seus trabalhos), colaborador, administrador | — |
 | GET | `/ficheiros/:id` | quem pode ver o ficheiro | — |
+| POST | `/recuperar-password/` | todos | — |
+| POST | `/recuperar-password/confirmar/` | todos | — |
+| POST | `/alterar-password/` | com sessão (a própria conta) | — |
 
 `:id` de um trabalho = `id_encomenda_tipo` (tabela `encomenda_tipo_trabalho`).
 
@@ -221,3 +224,55 @@ descarregar os ficheiros visíveis para ele e os que ele próprio enviou.
 
 No `/sync/`, cada linha de `ficheiros` traz `nome` e `url` (o endereço desta rota),
 como pede a Aula 11.
+
+---
+
+## Login de uma conta por aprovar
+
+Contas pedidas na webpage ("Pedir credenciais") ficam pendentes até o laboratório as aprovar.
+Com a password certa, `POST /login/` responde **403** `{"erro": "A sua conta ainda aguarda aprovação do laboratório."}`.
+Com a password errada continua a ser 401 (não se revela que a conta existe).
+
+## POST /recuperar-password/
+
+Pede um código de recuperação. Envia um e-mail com um **código de 6 dígitos** (para a app) e um link
+(para o site). Válidos durante 1 hora, uma única vez. No máximo 3 pedidos por hora.
+
+```json
+{ "email": "cliente1@exemplo.pt" }
+```
+
+Resposta 200, sempre igual (exista ou não a conta, para não revelar quem tem conta):
+
+```json
+{ "mensagem": "Se existir uma conta ativa com esse email, enviámos um código de 6 dígitos. É válido durante 1 hora." }
+```
+
+## POST /recuperar-password/confirmar/
+
+```json
+{ "email": "cliente1@exemplo.pt", "codigo": "482913", "password": "novaPass123" }
+```
+
+- **200** `{"mensagem": "Password alterada. Já pode entrar com a nova password."}`
+- **400** código errado (`"Código errado. Restam 4 tentativas."`), expirado ou password fraca
+  (mínimo 8 caracteres, com letras e números)
+- **429** `{"erro": "Demasiadas tentativas. Peça um novo código."}` (5 tentativas erradas)
+
+A password é gravada no formato do Django, por isso serve também para o backoffice.
+
+Fluxo sugerido na app: ecrã "Esqueceu a password?" → pedir o email → `POST /recuperar-password/` →
+ecrã com o código e a nova password → `POST /recuperar-password/confirmar/` → voltar ao login.
+
+## POST /alterar-password/
+
+Com sessão iniciada (cabeçalho `Authorization`). Altera a password da própria conta.
+
+```json
+{ "password_atual": "password123", "password_nova": "novaPass123" }
+```
+
+- **200** `{"mensagem": "Password alterada."}`
+- **400** password atual errada, nova igual à atual ou fraca (mínimo 8 caracteres, com letras e números)
+
+A nova password é gravada no formato do Django (serve também para o backoffice).

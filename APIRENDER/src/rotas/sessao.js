@@ -23,6 +23,13 @@ router.post('/login/', assincrono(async (req, res) => {
   );
   const utilizador = rows[0];
   if (!utilizador || !(await verificarPassword(password, utilizador.password_hash))) {
+    // Conta pedida na webpage e ainda por aprovar: só se diz com a password certa
+    const pendente = await consulta(
+      `SELECT u.password_hash FROM utilizador u JOIN cliente c ON c.id_utilizador = u.id_utilizador
+       WHERE lower(u.email) = $1 AND c.pendente_aprovacao`, [email]);
+    if (pendente.rows[0] && (await verificarPassword(password, pendente.rows[0].password_hash))) {
+      return res.status(403).json({ erro: 'A sua conta ainda aguarda aprovação do laboratório.' });
+    }
     return res.status(401).json({ erro: 'Email ou password incorretos.' });
   }
 

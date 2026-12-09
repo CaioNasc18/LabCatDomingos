@@ -21,6 +21,7 @@ app.get('/', async (req, res, next) => {
 });
 
 app.use(require('./rotas/sessao'));
+app.use(require('./rotas/recuperacao'));
 app.use(require('./rotas/sync'));
 app.use(require('./rotas/encomendas'));
 app.use(require('./rotas/trabalhos'));
