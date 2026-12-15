@@ -116,14 +116,11 @@ STATIC_ROOT = BASE_DIR / "staticfiles"   # python manage.py collectstatic (só e
 # Em desenvolvimento ficam na pasta media/. No Render o disco é temporário:
 # em produção têm de ir para o armazenamento S3 previsto na arquitetura.
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
-# Onde fica o conteúdo dos ficheiros enviados:
-#   "disco" (predefinido) -> pasta MEDIA_ROOT; bom no computador de cada um
-#   "bd"                  -> tabela anexo_conteudo no Neon; usar no Render,
-#                            porque o disco do Render apaga-se a cada deploy
-ARMAZENAMENTO = os.environ.get("ARMAZENAMENTO", "disco").lower()
-# Limite por ficheiro (MB). Na BD convém ser menor: o plano grátis do Neon tem 0,5 GB.
-TAMANHO_MAXIMO_FICHEIRO = int(os.environ.get(
-    "TAMANHO_MAXIMO_MB", "25" if ARMAZENAMENTO == "bd" else "250")) * 1024 * 1024
+# Os ficheiros novos vão sempre para ficheiro_conteudo (Neon), como na API (ver core/ficheiros.py).
+# ARMAZENAMENTO já não é usado para gravar; fica só por compatibilidade com o 06.
+ARMAZENAMENTO = os.environ.get("ARMAZENAMENTO", "bd").lower()
+# Limite por ficheiro (MB), igual ao da API: o conteúdo fica no Neon (plano grátis: 0,5 GB)
+TAMANHO_MAXIMO_FICHEIRO = int(os.environ.get("TAMANHO_MAXIMO_MB", "15")) * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
 # Render: o HTTPS termina no proxy; o Django tem de confiar no cabeçalho

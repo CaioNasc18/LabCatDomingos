@@ -203,7 +203,7 @@ def descarregar(request, tipo, id_anexo):
             raise Http404
     nome = nome_original(a["ficheiro_path"], a["nome_original"])
     try:
-        return enviar(a["ficheiro_path"], nome, descarregar=request.GET.get("ver") != "1")
+        return enviar(tipo, id_anexo, a["ficheiro_path"], nome, descarregar=request.GET.get("ver") != "1")
     except FicheiroIndisponivel:
         messages.error(request, f"O ficheiro {nome} já não está guardado no servidor. Peça para o enviarem de novo.")
         destino = request.META.get("HTTP_REFERER") or ""

@@ -16,7 +16,7 @@ def rotular_cliente(linhas, chave="estado"):
     for linha in linhas:
         linha[chave] = rotulo_cliente(linha[chave])
     return linhas
-from .ficheiros import EXTENSOES_VISUALIZAVEIS, extensao, nome_original
+from .ficheiros import nome_original, visualizavel
 
 
 def encomenda(id_encomenda):
@@ -153,7 +153,7 @@ def anexos(id_encomenda=None, id_encomenda_tipo=None, so_cliente=False, id_utili
     linhas = query(
         """SELECT 'fotografia' AS tipo, f.id_fotografia AS id, 'Fotografia' AS formato,
                   f.ficheiro_path, f.nome_original, f.visibilidade, f.data_upload, f.tamanho_ficheiro,
-                  u.nome AS autor, tt.nome AS tipo_trabalho
+                  u.nome AS autor, tt.nome AS tipo_trabalho, NULL::TEXT AS content_type
            FROM fotografia f
            JOIN utilizador u                ON u.id_utilizador = f.id_utilizador
            JOIN encomenda_tipo_trabalho ett ON ett.id_encomenda_tipo = f.id_encomenda_tipo
@@ -162,10 +162,12 @@ def anexos(id_encomenda=None, id_encomenda_tipo=None, so_cliente=False, id_utili
              AND (%s::INT IS NULL OR ett.id_encomenda_tipo = %s)
              AND (NOT %s OR f.visibilidade = 'cliente' OR f.id_utilizador = %s)
            UNION ALL
-           SELECT 'ficheiro', fi.id_ficheiro, fi.tipo_ficheiro,
+           SELECT 'ficheiro', fi.id_ficheiro,
+                  CASE WHEN lower(fi.tipo_ficheiro) = 'imagem' THEN 'Fotografia' ELSE fi.tipo_ficheiro END,
                   fi.ficheiro_path, fi.nome_original, fi.visibilidade, fi.data_upload, fi.tamanho_ficheiro,
-                  u.nome, tt.nome
+                  u.nome, tt.nome, fc.content_type::TEXT
            FROM ficheiro fi
+           LEFT JOIN ficheiro_conteudo fc  ON fc.id_ficheiro = fi.id_ficheiro
            JOIN utilizador u                ON u.id_utilizador = fi.id_utilizador
            JOIN encomenda_tipo_trabalho ett ON ett.id_encomenda_tipo = fi.id_encomenda_tipo
            JOIN tipo_trabalho tt            ON tt.id_tipo_trabalho = ett.id_tipo_trabalho
@@ -177,7 +179,7 @@ def anexos(id_encomenda=None, id_encomenda_tipo=None, so_cliente=False, id_utili
     )
     for a in linhas:
         a["nome"] = nome_original(a["ficheiro_path"], a["nome_original"])
-        a["visualizavel"] = extensao(a["nome"]) in EXTENSOES_VISUALIZAVEIS
+        a["visualizavel"] = visualizavel(a["nome"], a["content_type"])
     return linhas
 
 
