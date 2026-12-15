@@ -23,6 +23,7 @@ As permissões vêm da tabela `perfil_funcionalidade` (funcionalidades "Mobile")
 | POST | `/trabalhos/:id/assumir` | colaborador, administrador | Assumir trabalho |
 | POST | `/execucoes/:id/concluir` | quem assumiu a etapa | Executar trabalho |
 | POST | `/trabalhos/:id/estado` | colaborador, administrador | Alterar situação do trabalho |
+| POST | `/encomendas/:id/aceitar` | administrador | — |
 | POST | `/trabalhos/:id/notas` | colaborador (Notas) ou cliente (nos seus trabalhos) | Notas |
 | POST | `/notificacoes/lidas` | com sessão | — |
 | POST | `/ficheiros/` | cliente (nos seus trabalhos), colaborador, administrador | — |
@@ -276,3 +277,18 @@ Com sessão iniciada (cabeçalho `Authorization`). Altera a password da própria
 - **400** password atual errada, nova igual à atual ou fraca (mínimo 8 caracteres, com letras e números)
 
 A nova password é gravada no formato do Django (serve também para o backoffice).
+
+## POST /encomendas/:id/aceitar
+
+Só o administrador. Aceita um pedido "Em avaliação" (procedimento `sp_aceitar_encomenda`):
+a encomenda e os trabalhos passam a "Por iniciar" e ficam disponíveis para os colaboradores.
+
+```json
+{ "data_limite": "2026-12-31" }
+```
+
+- **200** `{"ok": true, "id_encomenda": 7, "data_limite": "2026-12-31"}`
+- **400** data em falta ou não futura, ou encomenda que não está "Em avaliação"
+- **403** quem não é administrador
+
+O administrador também cria encomendas com `POST /encomendas/`, indicando o `id_cliente` da clínica.

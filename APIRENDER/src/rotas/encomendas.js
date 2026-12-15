@@ -1,4 +1,5 @@
 // POST /encomendas/ — criar uma encomenda (cliente; administrador em nome de um cliente)
+// POST /encomendas/:id/aceitar — aceitar um pedido (administrador)
 const express = require('express');
 const { transacao } = require('../bd');
 const { exigeLogin, exigeFuncionalidade, assincrono } = require('../autenticacao');
@@ -100,6 +101,24 @@ router.post('/encomendas/', exigeLogin, exigeFuncionalidade('Criar Encomenda'), 
   });
 
   res.status(201).json(resultado);
+}));
+
+// Aceitar um pedido "Em avaliação" (só o administrador). A data limite é
+// obrigatória e futura; os trabalhos passam a "Por iniciar" (sp_aceitar_encomenda).
+router.post('/encomendas/:id/aceitar', exigeLogin, assincrono(async (req, res) => {
+  const u = req.utilizador;
+  if (u.perfil !== 'administrador') {
+    return res.status(403).json({ erro: 'Só o administrador pode aceitar pedidos.' });
+  }
+  const id = Number(req.params.id);
+  const dataLimite = String((req.body && req.body.data_limite) || '');
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ erro: 'Encomenda inválida.' });
+  if (!/^\d{4}-\d{2}-\d{2}/.test(dataLimite)) {
+    return res.status(400).json({ erro: 'Indique a data_limite (aaaa-mm-dd).' });
+  }
+  await transacao(u.id_utilizador, (bd) => bd.query(
+    'CALL sp_aceitar_encomenda($1, $2::TIMESTAMP, $3)', [id, dataLimite, u.id_utilizador]));
+  res.json({ ok: true, id_encomenda: id, data_limite: dataLimite });
 }));
 
 module.exports = router;

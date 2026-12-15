@@ -723,6 +723,43 @@
           "raw": "{\n  \"password_atual\": \"password123\",\n  \"password_nova\": \"novaPass123\"\n}"
         }
       }
+    },
+    {
+      "name": "Aceitar pedido (administrador)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/encomendas/2/aceitar",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "encomendas",
+            "2",
+            "aceitar"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"data_limite\": \"2026-12-31\"\n}"
+        }
+      }
     }
   ]
 }

@@ -18,7 +18,7 @@ src/
   rotas/
     sessao.js       POST /login/, DELETE /logout/
     sync.js         GET /sync/
-    encomendas.js   POST /encomendas/
+    encomendas.js   POST /encomendas/ e POST /encomendas/:id/aceitar (administrador)
     trabalhos.js    assumir, concluir etapa, estado, notas, notificações
     ficheiros.js    POST /ficheiros/ (multipart) e GET /ficheiros/:id (Aula 11)
     recuperacao.js  POST /recuperar-password/, /recuperar-password/confirmar/ e /alterar-password/
