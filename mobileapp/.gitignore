@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+.env
+venv/
+__pycache__/
+*.pyc
+media/
+staticfiles/
+node_modules/
