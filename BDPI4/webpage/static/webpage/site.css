@@ -424,6 +424,19 @@ body {
   width: auto; 
   max-width: none;
 }
+
+.markh {
+  display: inline-flex;
+  align-items: center;
+  width: auto; /* deixar o logótipo usar a largura real */
+}
+
+.markh img {
+  display: block;
+  height: 64px; /* ajusta este valor pra maior */
+  width: auto; 
+  max-width: none;
+}
 /* =========================================================
    3. NAVBAR
    ========================================================= */
