@@ -1,0 +1,73 @@
+{% extends "webpage/base_site.html" %}
+{% block titulo %}Política de privacidade — LAB Catarina Domingos{% endblock %}
+
+{% block conteudo %}
+<header class="site-header">
+  <a href="{% url 'webpage:inicio' %}">LABO</a>
+  <span></span>
+  <a class="header-cta" href="{% url 'webpage:inicio' %}">Voltar ao site <span>↗</span></a>
+</header>
+
+<main class="privacy">
+  <div class="privacy__body">
+    <p class="eyebrow">Informação legal</p>
+    <h1>Política de privacidade</h1>
+    <p class="privacy__date">Última atualização: {{ empresa.atualizacao }}</p>
+
+    <section>
+      <h2><span>01</span>Responsável pelo tratamento</h2>
+      <p>{{ empresa.nome }} (“LABO”), com o NIPC {{ empresa.nipc }} e sede em {{ empresa.morada }}, é responsável pelo tratamento dos dados pessoais recolhidos através deste site. Para qualquer questão sobre privacidade, contacte-nos através de {{ empresa.email }}.</p>
+    </section>
+
+    <section>
+      <h2><span>02</span>Dados que tratamos e porquê</h2>
+      <ul>
+        <li>Pedidos de contacto e de credenciais: nome, email, telefone, clínica e conteúdo da mensagem, para responder ao pedido (diligências pré-contratuais ou interesse legítimo).</li>
+        <li>Área reservada: email, palavra-passe e registos de acesso, para autenticar profissionais e proteger o serviço (execução de contrato e interesse legítimo).</li>
+        <li>Faturação: dados de identificação e fiscais de clientes, para cumprir obrigações legais.</li>
+        <li>Dados técnicos: endereço IP, data e hora de acesso e tipo de navegador, para garantir o funcionamento e a segurança do site (interesse legítimo).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span>03</span>Dados de pacientes</h2>
+      <p>Para fabricar dispositivos protéticos, o laboratório recebe dos médicos dentistas dados de pacientes, incluindo dados de saúde (prescrições, digitalizações intraorais, fotografias e informação clínica).</p>
+      <p>Nestes casos, a clínica ou o médico dentista é, em regra, o responsável pelo tratamento, e o LABO atua como subcontratante, segundo as suas instruções e o contrato previsto no artigo 28.º do RGPD. Os pacientes devem dirigir os seus pedidos, em primeiro lugar, à respetiva clínica.</p>
+    </section>
+
+    <section>
+      <h2><span>04</span>Prazos de conservação</h2>
+      <ul>
+        <li>Pedidos de contacto sem relação contratual posterior: {{ empresa.prazo_contactos }}.</li>
+        <li>Contas da área reservada: enquanto a conta estiver ativa.</li>
+        <li>Documentos contabilísticos e fiscais: 10 anos.</li>
+        <li>Documentação de dispositivos médicos feitos por medida: pelo menos 10 anos, ou 15 anos no caso de dispositivos implantáveis (Regulamento (UE) 2017/745).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span>05</span>Destinatários e transferências</h2>
+      <p>Não vendemos dados pessoais. Podem ter acesso aos dados os prestadores de serviços que nos apoiam, como o alojamento ({{ empresa.alojamento }}), e as autoridades, quando a lei o exigir.</p>
+      <p>Este site carrega tipos de letra através do Google Fonts, o que implica o envio do seu endereço IP à Google, podendo envolver transferências para fora do Espaço Económico Europeu.</p>
+    </section>
+
+    <section>
+      <h2><span>06</span>Cookies e armazenamento local</h2>
+      <p>Este site não utiliza cookies de publicidade nem de análise estatística. A área reservada pode utilizar armazenamento estritamente necessário para iniciar e manter a sessão.</p>
+    </section>
+
+    <section>
+      <h2><span>07</span>Os seus direitos</h2>
+      <p>Pode pedir o acesso, a retificação, o apagamento, a limitação ou a portabilidade dos seus dados, e opor-se ao tratamento, nas condições previstas no RGPD. Quando o tratamento se basear no consentimento, pode retirá-lo a qualquer momento. Para exercer estes direitos, escreva para {{ empresa.email }}.</p>
+      <p>Tem também o direito de apresentar uma reclamação à Comissão Nacional de Proteção de Dados (CNPD), em www.cnpd.pt.</p>
+    </section>
+
+    <section>
+      <h2><span>08</span>Alterações a esta política</h2>
+      <p>Podemos atualizar esta política. A versão em vigor é sempre a publicada nesta página.</p>
+    </section>
+  </div>
+
+  {% include "webpage/secoes/footer.html" %}
+</main>
+{% endblock %}

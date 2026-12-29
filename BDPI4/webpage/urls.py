@@ -11,4 +11,5 @@ urlpatterns = [
     path("pedir-credenciais/", views.pedir_credenciais, name="pedir_credenciais"),
     path("recuperar/", views.recuperar, name="recuperar"),
     path("recuperar/<str:token>/", views.recuperar_token, name="recuperar_token"),
+    path("politica-de-privacidade/", views.politica_privacidade, name="politica_privacidade"),
 ]

@@ -189,3 +189,22 @@ def recuperar_token(request, token):
             recuperacao.concluir(pedido, hash_password(password))
             return render(request, "webpage/recuperar.html", {"concluido": True})
     return render(request, "webpage/recuperar.html", {"nova": True, "pedido": pedido, "erros": erros})
+
+
+# ---------------------------------------------------------------------
+# Política de privacidade
+# Os campos entre [ ] são placeholders: preencher antes de publicar.
+# ---------------------------------------------------------------------
+EMPRESA = {
+    "nome": "[Denominação social]",
+    "nipc": "[NIPC]",
+    "morada": "Rua do Campo Alegre, 1021 / 4150—180 Porto, Portugal",
+    "email": "admin@labcatdomingos.pt",
+    "prazo_contactos": "[prazo, ex.: 12 meses]",
+    "alojamento": "[nome e país do fornecedor de alojamento]",
+    "atualizacao": "29 de dezembro de 2026",
+}
+
+
+def politica_privacidade(request):
+    return render(request, "webpage/privacidade.html", {"empresa": EMPRESA})
