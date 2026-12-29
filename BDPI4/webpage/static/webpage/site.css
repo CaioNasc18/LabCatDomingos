@@ -425,18 +425,21 @@ body {
   max-width: none;
 }
 
-.markh {
+.sidebar .mark {
   display: inline-flex;
   align-items: center;
-  width: auto; /* deixar o logótipo usar a largura real */
+  width: auto;
+  max-width: 100%;
 }
 
-.markh img {
+.sidebar .mark img {
   display: block;
-  height: 64px; /* ajusta este valor pra maior */
-  width: auto; 
-  max-width: none;
+  height: 36px;      /* ajusta o tamanho aqui */
+  width: auto;      
+  max-width: 100%;
+  object-fit: contain;
 }
+
 /* =========================================================
    3. NAVBAR
    ========================================================= */
