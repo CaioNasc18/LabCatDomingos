@@ -15,7 +15,7 @@
 .sidebar .mark img {
   display: block;
   width: auto;
-  height: 36px;
+  height: 64px;
   max-width: 100%;
   object-fit: contain;
 }
