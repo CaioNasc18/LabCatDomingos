@@ -420,7 +420,7 @@ body {
 
 .mark img {
   display: block;
-  height: 64px; /* ajusta este valor pra maior */
+  height: 84px; /* ajusta este valor pra maior */
   width: auto; 
   max-width: none;
 }
