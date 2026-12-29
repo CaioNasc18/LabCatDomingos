@@ -101,12 +101,7 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("Falta DATABASE_URL. Copia .env.example para .env e cola a connection string do Neon.")
 
-DATABASES ={
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+DATABASES = {"default": _db_config(DATABASE_URL)}
 
 LANGUAGE_CODE = "pt-pt"
 TIME_ZONE = "Europe/Lisbon"
