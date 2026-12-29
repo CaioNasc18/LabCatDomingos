@@ -295,7 +295,9 @@ class DadosLocais {
       idTipo: _inteiro(linha['id_tipo_trabalho']) ?? 0,
       idExecucao: emCurso == null ? null : _inteiro(emCurso['id_execucao']),
       estadoApi: estadoApi,
-      estadoCliente: eCliente ? estadoApi : estadoParaCliente(estadoApi),
+      estadoCliente: eCliente
+          ? _comoCliente(estadoApi)
+          : estadoParaCliente(estadoApi),
       concluidas: concluidas,
     );
   }
@@ -363,7 +365,9 @@ class DadosLocais {
       prazo: linha['data_limite'] == null
           ? 'A definir'
           : formatarData(linha['data_limite']),
-      estado: _texto(linha['estado']),
+      estado: eCliente
+          ? _comoCliente(_texto(linha['estado']))
+          : _texto(linha['estado']),
       notaExtra: _texto(linha['observacoes']),
       ficheiros: listaFicheiros,
       aceite: linha['data_limite'] != null,
@@ -475,7 +479,7 @@ class DadosLocais {
   static String estadoParaCliente(String estado) {
     switch (estado) {
       case 'Em avaliação':
-        return 'Por iniciar';
+        return 'Por aprovar';
       case 'Em espera':
         return 'Em espera';
       case 'Concluído':
@@ -485,6 +489,12 @@ class DadosLocais {
         return 'Em processamento';
     }
   }
+
+  // O cliente recebe o estado já simplificado pela BD (fn_estado_cliente).
+  // Um pedido ainda não aceite aparece na app como "Por aprovar", mesmo que
+  // a BD ainda devolva o nome antigo ("Por iniciar").
+  static String _comoCliente(String estado) =>
+      estado == 'Por iniciar' ? 'Por aprovar' : estado;
 
   // ---------------- Conversões ----------------
 

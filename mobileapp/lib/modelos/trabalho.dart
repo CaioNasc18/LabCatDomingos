@@ -60,7 +60,7 @@ class Trabalho {
   int idTipo; // id_tipo_trabalho (para saber as etapas)
   int? idExecucao; // etapa em curso (null = nenhuma)
   String estadoApi; // estado tal como está na BD
-  String estadoCliente; // Por iniciar, Em processamento, Em espera, Concluído
+  String estadoCliente; // Por aprovar, Em processamento, Em espera, Concluído
 
   String etapa; // etapa atual ou etapa disponível
   String estado; // ver EstadoTrabalho

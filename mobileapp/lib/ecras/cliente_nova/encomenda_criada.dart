@@ -37,7 +37,7 @@ class EncomendaCriada extends StatelessWidget {
           filho: Column(
             children: [
               LinhaDado(rotulo: 'Encomenda', valor: codigo),
-              const LinhaDado(rotulo: 'Estado', valor: 'Por iniciar'),
+              const LinhaDado(rotulo: 'Estado', valor: 'Por aprovar'),
             ],
           ),
         ),

@@ -314,7 +314,7 @@ class OpcaoLista extends StatelessWidget {
   );
 }
 
-// Etiqueta de estado (Por iniciar, Em processamento, Em espera, Concluído)
+// Etiqueta de estado (Por aprovar, Em processamento, Em espera, Concluído)
 class EtiquetaEstado extends StatelessWidget {
   const EtiquetaEstado({super.key, required this.estado});
 

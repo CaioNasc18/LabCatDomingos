@@ -57,8 +57,8 @@ class _InicioClienteState extends State<InicioCliente> {
       CartaoResumo(
         numeros: [
           NumeroResumo(
-            valor: _contar(lista, 'Por iniciar'),
-            legenda: 'Por iniciar',
+            valor: _contar(lista, 'Por aprovar'),
+            legenda: 'Por aprovar',
           ),
           NumeroResumo(
             valor: _contar(lista, 'Em processamento'),

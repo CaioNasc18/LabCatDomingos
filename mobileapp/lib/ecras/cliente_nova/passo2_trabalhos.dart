@@ -10,7 +10,7 @@ import 'rascunho_encomenda.dart';
 
 /*
 PESSOA 3 (Barbara) — Nova encomenda, passo 2: Trabalhos.
-Tipo de trabalho, natureza (Físico/Digital) e dentes no odontograma.
+Tipo de trabalho (dropdown), natureza (Físico/Digital) e dentes no odontograma.
 Sem escolha de material: o tipo de trabalho já o define.
 Os botões de cada arcada selecionam (ou limpam) a arcada inteira.
 */
@@ -148,15 +148,26 @@ class _Passo2TrabalhosState extends State<Passo2Trabalhos> {
       const IndicadorPassos(atual: 2),
       const TituloSeccao(texto: 'Tipo de trabalho'),
     ];
-    for (final tipo in tiposTrabalho) {
-      itens.add(
-        OpcaoLista(
-          texto: tipo,
-          selecionada: _tipo == tipo,
-          aoTocar: () => _escolherTipo(tipo),
+    // Dropdown com os tipos de trabalho (decisão do grupo: a lista era longa)
+    itens.add(
+      DropdownButtonFormField<String>(
+        initialValue: _tipo.isEmpty ? null : _tipo,
+        isExpanded: true,
+        dropdownColor: CoresLab.cartao,
+        decoration: const InputDecoration(
+          labelText: '',
+          prefixIcon: Icon(Icons.category_outlined),
         ),
-      );
-    }
+        hint: const Text('Sincronize para ver os tipos'),
+        items: [
+          for (final tipo in tiposTrabalho)
+            DropdownMenuItem(value: tipo, child: Text(tipo)),
+        ],
+        onChanged: (tipo) {
+          if (tipo != null) _escolherTipo(tipo);
+        },
+      ),
+    );
     itens.add(const TituloSeccao(texto: 'Natureza do trabalho'));
     itens.add(
       Row(

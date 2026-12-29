@@ -38,7 +38,7 @@ class Encomenda {
   final String notaExtra;
   final List<FicheiroTrabalho> ficheiros;
 
-  // Enquanto o laboratório não aceita o pedido, o estado é "Por iniciar".
+  // Enquanto o laboratório não aceita o pedido, o estado é "Por aprovar".
   // Depois de aceite, o cliente passa a ver "Em processamento".
   bool aceite;
 }
