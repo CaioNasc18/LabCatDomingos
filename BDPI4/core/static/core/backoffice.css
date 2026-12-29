@@ -3,7 +3,7 @@
    Identidade (capítulo 3.1): preto dominante, dourado de destaque,
    creme no texto; variante clara; Inter + IBM Plex Mono para códigos e datas.
    ===================================================================== */
-.sidebar .mark {
+.sidebar .markh {
   display: inline-flex;
   align-items: center;
   width: auto;
@@ -12,7 +12,7 @@
   flex-shrink: 0;
 }
 
-.sidebar .mark img {
+.sidebar .markh img {
   display: block;
   width: auto;
   height: 64px;
