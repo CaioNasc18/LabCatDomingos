@@ -425,20 +425,7 @@ body {
   max-width: none;
 }
 
-.sidebar .mark {
-  display: inline-flex;
-  align-items: center;
-  width: auto;
-  height: auto;
-}
 
-.sidebar .mark img {
-  display: block;
-  width: auto;
-  height: 36px;
-  max-width: 100%;
-  object-fit: contain;
-}
 /* =========================================================
    3. NAVBAR
    ========================================================= */
