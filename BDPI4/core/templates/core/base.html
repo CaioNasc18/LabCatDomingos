@@ -14,7 +14,15 @@
 {% block corpo %}
 <div class="layout">
   <aside class="sidebar">
-    <a class="logo" href="{% url 'inicio' %}"><b>LAB</b> Catarina Domingos</a>
+      <a class="mark" href="{% url 'webpage:inicio' %}#inicio" aria-label="Lab — início">
+    <img
+      src="{% static 'webpage/img/logohorizontal.png' %}"
+      alt=""
+      width="120"
+      height="32"
+      decoding="async"
+    >
+  </a>
     <button type="button" class="btn secundario pequeno menu-btn" id="abrir-menu" aria-expanded="false">Menu</button>
     {% for zona in menu %}
     <nav class="nav-zona" aria-label="{{ zona.nome }}">
