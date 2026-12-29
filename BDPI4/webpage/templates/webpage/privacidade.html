@@ -1,10 +1,17 @@
 {% extends "webpage/base_site.html" %}
 {% block titulo %}Política de privacidade — LAB Catarina Domingos{% endblock %}
-
+{% load static %}
 {% block conteudo %}
 <header class="site-header">
-  <a href="{% url 'webpage:inicio' %}">LABO</a>
-  <span></span>
+  <a class="mark" href="{% url 'webpage:inicio' %}#inicio" aria-label="Lab — início">
+    <img
+      src="{% static 'webpage/img/logo.svg' %}"
+      alt=""
+      width="120"
+      height="32"
+      decoding="async"
+    >
+  </a>
   <a class="header-cta" href="{% url 'webpage:inicio' %}">Voltar ao site <span>↗</span></a>
 </header>
 
@@ -16,7 +23,7 @@
 
     <section>
       <h2><span>01</span>Responsável pelo tratamento</h2>
-      <p>{{ empresa.nome }} (“LABO”), com o NIPC {{ empresa.nipc }} e sede em {{ empresa.morada }}, é responsável pelo tratamento dos dados pessoais recolhidos através deste site. Para qualquer questão sobre privacidade, contacte-nos através de {{ empresa.email }}.</p>
+      <p>{{ empresa.nome }} (“LAB”), com o NIPC {{ empresa.nipc }} e sede em {{ empresa.morada }}, é responsável pelo tratamento dos dados pessoais recolhidos através deste site. Para qualquer questão sobre privacidade, contacte-nos através de {{ empresa.email }}.</p>
     </section>
 
     <section>
@@ -32,7 +39,7 @@
     <section>
       <h2><span>03</span>Dados de pacientes</h2>
       <p>Para fabricar dispositivos protéticos, o laboratório recebe dos médicos dentistas dados de pacientes, incluindo dados de saúde (prescrições, digitalizações intraorais, fotografias e informação clínica).</p>
-      <p>Nestes casos, a clínica ou o médico dentista é, em regra, o responsável pelo tratamento, e o LABO atua como subcontratante, segundo as suas instruções e o contrato previsto no artigo 28.º do RGPD. Os pacientes devem dirigir os seus pedidos, em primeiro lugar, à respetiva clínica.</p>
+      <p>Nestes casos, a clínica ou o médico dentista é, em regra, o responsável pelo tratamento, e o Laboratório Catarina Domingos atua como subcontratante, segundo as suas instruções e o contrato previsto no artigo 28.º do RGPD. Os pacientes devem dirigir os seus pedidos, em primeiro lugar, à respetiva clínica.</p>
     </section>
 
     <section>

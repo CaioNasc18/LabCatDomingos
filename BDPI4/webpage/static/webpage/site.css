@@ -413,28 +413,17 @@ body {
    2. MARK (logo)
    ========================================================= */
 .mark {
-  color: inherit;
-  display: grid;
-  font-family: "Barlow Condensed", sans-serif;
-  font-size: 19px;
-  font-weight: 600;
-  grid-template-columns: 1fr 1fr;
-  letter-spacing: -0.05em;
-  line-height: 0.72;
-  position: relative;
-  width: 31px;
+  display: inline-flex;
+  align-items: center;
+  width: auto; /* deixar o logótipo usar a largura real */
 }
 
-.mark i {
-  background: var(--yellow);
-  border-radius: 50%;
-  height: 5px;
-  position: absolute;
-  right: -4px;
-  top: -1px;
-  width: 5px;
+.mark img {
+  display: block;
+  height: 64px; /* ajusta este valor pra maior */
+  width: auto; 
+  max-width: none;
 }
-
 /* =========================================================
    3. NAVBAR
    ========================================================= */
@@ -451,6 +440,11 @@ body {
   top: 0;
   width: 100%;
   z-index: 20;
+}
+
+.site-header > .header-cta:last-child {
+  grid-column: 3;
+  justify-self: end;
 }
 
 .nav {
@@ -1397,7 +1391,7 @@ body {
 }
 
 /* =========================================================
-   APP (LABO Connect) — igual ao protótipo do Figma Make
+   APP (LAB Connect) — igual ao protótipo do Figma Make
    ========================================================= */
 .app-promo {
   background: var(--ink);
@@ -1495,7 +1489,6 @@ body {
   margin-bottom: 3px;
   text-transform: uppercase;
 }
-
 .phone-stage {
   align-items: center;
   background: var(--yellow);
@@ -1553,6 +1546,7 @@ body {
   height: 100%;
   overflow: hidden;
   padding: 32px 20px 22px;
+  position: relative;
 }
 
 .phone-top {
@@ -1680,25 +1674,93 @@ body {
   text-transform: uppercase;
   width: calc(100% - 40px);
 }
-.phone-botao { display: block; text-align: center; }
-.app-stores button:disabled { cursor: default; opacity: 1; }
-.contact-details a:hover, .contact-main > a:hover { opacity: 0.7; }
 
+.phone-botao {
+  display: block;
+  text-align: center;
+}
+
+/* Imagem dentro do ecrã */
+.phone-screen--image {
+  padding: 0;
+}
+
+.phone-screen--image img {
+  border-radius: 39px;
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* Imagem completa do telemóvel*/
+.phone-stage--artwork .phone-orbit {
+  display: none;
+}
+
+.phone-stage--artwork img {
+  display: block;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  position: relative;
+  width: min(100%, 520px);
+  z-index: 2;
+}
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
 @media (max-width: 900px) {
-  .app-promo { grid-template-columns: 1fr; }
-  .app-copy { min-height: 760px; padding: 85px 24px; }
-  .app-label { margin-bottom: 100px; }
-  .phone-stage { min-height: 820px; }
+  .app-promo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-copy {
+    min-height: 760px;
+    padding: 85px 24px;
+  }
+
+  .app-label {
+    margin-bottom: 100px;
+  }
+
+  .phone-stage {
+    min-height: 820px;
+  }
 }
 
 @media (max-width: 620px) {
-  .app-copy h2 { font-size: 18vw; }
-  .app-stores { flex-direction: column; }
-  .app-stores button { width: 100%; }
-  .phone-stage { min-height: 700px; }
-  .phone { height: 610px; transform: rotate(2deg) scale(0.88); }
-  .phone-orbit--one { height: 520px; width: 520px; }
-  .phone-orbit--two { height: 380px; width: 380px; }
+  .app-copy h2 {
+    font-size: 18vw;
+  }
+
+  .app-stores {
+    flex-direction: column;
+  }
+
+  .app-stores button {
+    width: 100%;
+  }
+
+  .phone-stage {
+    min-height: 700px;
+  }
+
+  .phone {
+    height: 610px;
+    transform: rotate(2deg) scale(0.88);
+  }
+
+  .phone-orbit--one {
+    height: 520px;
+    width: 520px;
+  }
+
+  .phone-orbit--two {
+    height: 380px;
+    width: 380px;
+  }
 }
 
 /* =========================================================

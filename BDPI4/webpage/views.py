@@ -46,7 +46,7 @@ CONTACTOS = {
     "email": "admin@labcatdomingos.pt",
     "telefone": "+351 220 000 000",
     "telefone_link": "+351220000000",
-    "morada": ["Rua do Campo Alegre, 1021", "4150—180 Porto, Portugal"],
+    "morada": ["----------(morada)-----------"],
     "linkedin": "#",
     "instagram": "#",
 }
@@ -198,7 +198,7 @@ def recuperar_token(request, token):
 EMPRESA = {
     "nome": "[Denominação social]",
     "nipc": "[NIPC]",
-    "morada": "Rua do Campo Alegre, 1021 / 4150—180 Porto, Portugal",
+    "morada": "---------(morada)-----------",
     "email": "admin@labcatdomingos.pt",
     "prazo_contactos": "[prazo, ex.: 12 meses]",
     "alojamento": "[nome e país do fornecedor de alojamento]",

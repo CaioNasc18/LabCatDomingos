@@ -1,5 +1,11 @@
-<a class="mark" href="{% url 'webpage:inicio' %}#inicio" aria-label="Labo — início">
-  <span>LA</span>
-  <span>BO</span>
-  <i></i>
+
+{% load static %}
+<a class="mark" href="{% url 'webpage:inicio' %}#inicio" aria-label="Lab — início">
+  <img
+    src="{% static 'webpage/img/logo.svg' %}"
+    alt=""
+    width="120"
+    height="32"
+    decoding="async"
+  >
 </a>
