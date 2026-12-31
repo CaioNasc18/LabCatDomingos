@@ -11,13 +11,14 @@ import 'colocar_em_espera.dart';
 import 'concluir_trabalho.dart';
 import 'ficheiros_trabalho.dart';
 import 'finalizar_etapa.dart';
-import 'nova_nota.dart';
+import 'notas_trabalho.dart';
 import 'historico_etapas.dart';
 import 'ver_odontograma.dart';
 
 /*
 PESSOA 5 (Robin) — Executar trabalho (etapa em curso).
 Aberto por: Início, Meus Trabalhos, Assumir e Detalhe da encomenda (Pessoa 4 (Flavio)).
+"Notas" abre NotasTrabalho: ver as notas da encomenda e adicionar uma nova.
 Cada ação abre um ecrã próprio; quando a ação termina (resultado true),
 este ecrã fecha-se e volta à lista.
 */
@@ -47,8 +48,9 @@ class _ExecutarTrabalhoState extends State<ExecutarTrabalho> {
     }
   }
 
-  void _adicionarNota() {
-    _abrirAcao(NovaNota(trabalho: widget.trabalho));
+  // Notas: consultar e escrever no mesmo ecrã (NotasTrabalho)
+  void _abrirNotas() {
+    _abrirAcao(NotasTrabalho(trabalho: widget.trabalho));
   }
 
   void _colocarEmEspera() {
@@ -124,10 +126,24 @@ class _ExecutarTrabalhoState extends State<ExecutarTrabalho> {
         ),
       ),
     );
-    itens.add(
-      BotaoComContorno(texto: '+ Adicionar nota', aoPressionar: _adicionarNota),
-    );
     itens.add(const SizedBox(height: 8));
+    var totalNotas = 0;
+    for (final n in DadosLocais.notas) {
+      if (n.codigoEncomenda == widget.trabalho.codigoEncomenda) totalNotas++;
+    }
+    itens.add(
+      ListTile(
+        leading: const Icon(Icons.sticky_note_2_outlined),
+        title: const Text('Notas'),
+        subtitle: Text(
+          totalNotas == 1
+              ? '1 nota · ver ou adicionar'
+              : '$totalNotas notas · ver ou adicionar',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: _abrirNotas,
+      ),
+    );
     itens.add(
       ListTile(
         leading: const Icon(Icons.folder_outlined),
